@@ -1,0 +1,463 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>LOTO RICHI | Participante</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/administrador.css">
+  <link rel="stylesheet" href="./css/participante.css">
+
+  <script type="module" src="./js/participante.js"></script>
+</head>
+
+<body>
+  <main class="admin-shell">
+
+    <header class="topbar">
+        <div class="brand">LOTO<span>RICHI</span></div>
+
+        <nav class="participant-nav">
+        <a href="#participant-profile" class="profile-nav-link">
+          Mi perfil
+        </a>
+
+        <button id="logout-button" class="logout">
+          Cerrar sesión
+        </button>
+      </nav>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">ESPACIO DEL PARTICIPANTE</p>
+      <h1 id="participant-name">Mis participaciones</h1>
+      <p>Consulta tus rifas, números reservados y resultados.</p>
+    </section>
+
+    <!-- PERFIL DEL PARTICIPANTE -->
+    <section class="content-card participant-profile-card hidden"
+         id="participant-profile">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">MI CUENTA</p>
+      <h2>Mi perfil</h2>
+      <p class="muted">
+        Registra tus datos personales para utilizarlos en tus próximas reservas.
+      </p>
+    </div>
+
+    <span class="profile-status" id="profile-status">
+      Datos pendientes
+    </span>
+  </div>
+
+  <form id="participant-profile-form">
+
+    <div class="profile-fields">
+
+      <label class="field">
+        Nombres
+        <input
+          type="text"
+          id="profile-first-name"
+          name="first_name"
+          placeholder="Ingresa tus nombres"
+          autocomplete="given-name"
+          required
+        >
+      </label>
+
+      <label class="field">
+        Apellidos
+        <input
+          type="text"
+          id="profile-last-name"
+          name="last_name"
+          placeholder="Ingresa tus apellidos"
+          autocomplete="family-name"
+          required
+        >
+      </label>
+
+      <label class="field">
+        País / código internacional
+        <select id="profile-phone-country" name="phone_country" required>
+          <option value="+51" selected>🇵🇪 Perú (+51)</option>
+          <option value="+52">🇲🇽 México (+52)</option>
+          <option value="+1">🇺🇸 Estados Unidos (+1)</option>
+          <option value="+34">🇪🇸 España (+34)</option>
+          <option value="+57">🇨🇴 Colombia (+57)</option>
+          <option value="+56">🇨🇱 Chile (+56)</option>
+          <option value="+54">🇦🇷 Argentina (+54)</option>
+          <option value="+593">🇪🇨 Ecuador (+593)</option>
+          <option value="+591">🇧🇴 Bolivia (+591)</option>
+          <option value="+55">🇧🇷 Brasil (+55)</option>
+        </select>
+      </label>
+
+      <label class="field">
+        Celular / WhatsApp
+        <input
+          type="tel"
+          id="profile-phone"
+          name="phone"
+          placeholder="Ej. 987 654 321"
+          autocomplete="tel-national"
+          required
+        >
+      </label>
+
+    </div>
+
+    <div class="profile-actions">
+      <button
+        type="submit"
+        id="save-participant-profile"
+        class="primary-button">
+        Guardar mis datos
+      </button>
+
+      <p class="muted" id="profile-feedback" aria-live="polite">
+        Tus datos se utilizarán para completar tus reservas.
+      </p>
+    </div>
+
+  </form>
+</section>
+<!-- FIN PERFIL DEL PARTICIPANTE -->
+
+    <div class="participant-summary-toggle">
+  <button type="button" id="toggle-summary-button">
+    Ver mi resumen
+  </button>
+</div>
+
+<section class="metrics-grid hidden" id="participant-summary">
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Rifas participando</span>
+    </div>
+    <strong id="participant-raffle-count">0</strong>
+    <small>Rifas en las que participas</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Números reservados</span>
+    </div>
+    <strong id="participant-number-count">0</strong>
+    <small>Tickets asociados a tu cuenta</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Pagos pendientes</span>
+    </div>
+    <strong id="participant-pending-count">0</strong>
+    <small>Reservas por confirmar</small>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Participaciones confirmadas</span>
+    </div>
+    <strong id="participant-confirmed-count">0</strong>
+    <small>Números con pago confirmado</small>
+  </article>
+</section>
+    
+<section class="content-card available-raffles-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">OPORTUNIDADES</p>
+      <h2>Rifas disponibles</h2>
+      <p class="muted">Descubre las rifas abiertas y participa.</p>
+    </div>
+  </div>
+
+  <div id="available-raffles-list">
+    <p class="muted">Buscando rifas disponibles...</p>
+  </div>
+</section>
+
+<!-- VENTANA SELECTOR DE NÚMEROS -->
+<div id="number-selector-modal" class="hidden">
+  <section class="content-card">
+    <h2 id="number-selector-title">Selecciona tus números</h2>
+    <p class="muted">Elige los números con los que deseas participar.</p>
+
+    
+<div class="number-selector-legend">
+  <span class="legend-item">
+    <span class="legend-ball available"></span>
+    <span><strong>Disponible</strong><small>Libre para elegir</small></span>
+  </span>
+
+  <span class="legend-item">
+    <span class="legend-ball selected"></span>
+    <span><strong>Seleccionado</strong><small>Esperando reserva</small></span>
+  </span>
+
+  <span class="legend-item">
+    <span class="legend-ball reserved"></span>
+    <span><strong>Reservado</strong><small>Pendiente de pago</small></span>
+  </span>
+
+  <span class="legend-item">
+    <span class="legend-ball purchased"></span>
+    <span><strong>Comprado</strong><small>Pago confirmado</small></span>
+  </span>
+</div>
+
+  <div class="number-pagination">
+  <button type="button" id="previous-page" disabled>
+    Anterior
+  </button>
+
+  <span id="page-indicator">Página 1</span>
+  <button type="button" id="next-page">
+    Siguiente
+  </button>
+</div>
+
+<div id="number-grid"></div>
+
+
+<div class="selection-summary">
+  <div class="selection-summary__total">
+    <span>TOTAL A PAGAR</span>
+    <strong id="selected-number-total">S/ 0.00</strong>
+  </div>
+
+  <div class="selection-summary__count">
+    <span>NÚMEROS SELECCIONADOS</span>
+    <strong id="selected-number-count">0</strong>
+  </div>
+</div>
+
+<div id="promotion-hint"></div>
+
+
+<div id="promotion-suggestion" class="hidden">
+  <div class="promotion-suggestion-content">
+    <p class="promotion-label">¡Aprovecha esta promoción!</p>
+    <p id="promotion-suggestion-message"></p>
+    <p id="promotion-suggestion-price"></p>
+
+    <button
+      type="button"
+      id="accept-promotion-button"
+      class="primary-button">
+      Sí, quiero aprovecharla
+    </button>
+
+    <button
+      type="button"
+      id="reject-promotion-button"
+      class="secondary-button">
+      No, continuar con mi selección
+    </button>
+  </div>
+</div>
+
+<button type="button" id="confirm-numbers-button" class="primary-button">
+  Continuar con la reserva
+</button>
+
+<button type="button" id="close-number-selector" class="secondary-button">
+  Cancelar
+</button>
+    </section>
+</div>
+
+<!-- ELEGIR MODALIDAD DE PARTICIPACIÓN -->
+<div id="purchase-choice-modal" class="hidden">
+  <section class="content-card">
+    <h2>¿Cómo deseas continuar?</h2>
+    <p class="muted">
+      Selecciona cómo deseas realizar tu participación.
+    </p>
+
+    <div class="modal-actions" style="display:flex; flex-direction:column; gap:12px;">
+
+      <button
+        type="button"
+        id="pay-now-button"
+        class="primary-button">
+        PAGAR AHORA
+      </button>
+
+      <button
+        type="button"
+        id="reserve-later-button"
+        class="secondary-button">
+        RESERVAR NÚMEROS – PAGAR DESPUÉS
+      </button>
+
+      <button
+        type="button"
+        id="cancel-purchase-choice"
+        class="secondary-button">
+        Volver
+      </button>
+
+    </div>
+  </section>
+</div>
+<!-- FIN DE ELECCIÓN DE MODALIDAD -->
+
+<!-- FORMULARIO DE RESERVA -->
+<div id="reservation-form-modal" class="hidden">
+  <section class="content-card">
+    <h2>Completa tus datos para reservar</h2>
+    <p class="muted">
+      Ingresa tus datos y la información de tu pago.
+    </p>
+
+    <form id="reservation-form">
+
+      <h3>Datos personales</h3>
+
+      <label class="field">
+        Nombres
+        <input type="text" name="first_name" required
+          placeholder="Ingresa tus nombres">
+      </label>
+
+      <label class="field">
+        Apellidos
+        <input type="text" name="last_name" required
+          placeholder="Ingresa tus apellidos">
+      </label>
+
+      
+<div class="field">
+  <label for="phone-country">País / código internacional</label>
+  <select id="phone-country" required>
+    <option value="+51" selected>🇵🇪 Perú (+51)</option>
+    <option value="+52">🇲🇽 México (+52)</option>
+    <option value="+1">🇺🇸 Estados Unidos (+1)</option>
+    <option value="+34">🇪🇸 España (+34)</option>
+    <option value="+57">🇨🇴 Colombia (+57)</option>
+    <option value="+56">🇨🇱 Chile (+56)</option>
+    <option value="+54">🇦🇷 Argentina (+54)</option>
+    <option value="+593">🇪🇨 Ecuador (+593)</option>
+    <option value="+591">🇧🇴 Bolivia (+591)</option>
+    <option value="+55">🇧🇷 Brasil (+55)</option>
+  </select>
+</div>
+
+<label class="field">
+  Celular / WhatsApp
+  <input
+    type="tel"
+    name="phone"
+    id="participant-phone"
+    required
+    placeholder="Ej. 987 654 321"
+  >
+</label>
+
+  <div id="payment-information-section" class="hidden">
+
+      <hr>
+
+      <h3>Información del pago</h3>
+
+      <label class="field">
+        Método de pago
+        <select name="payment_method" id="payment-method">
+          <option value="">Selecciona un método</option>
+          <option value="Yape">Yape</option>
+          <option value="Plin">Plin</option>
+          <option value="Transferencia bancaria">Transferencia bancaria</option>
+          <option value="Efectivo">Efectivo</option>
+        </select>
+      </label>
+
+      <div id="digital-payment-fields" class="hidden">
+        <div id="organizer-payment-info"></div>
+
+        <label class="field">
+          Número de operación
+          <input type="text" name="operation_number"
+            placeholder="Ingresa el número de operación">
+        </label>
+
+        <label class="field">
+          Comprobante de pago
+          <input type="file" name="payment-proof"
+            id="payment-proof" accept="image/*">
+        </label>
+
+      </div>
+
+      <div id="cash-payment-notice" class="hidden">
+        <p class="muted">
+          El pago en efectivo será verificado por el organizador.
+        </p>
+      </div>
+
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="primary-button">
+          Guardar mis datos
+        </button>
+
+        <button type="button" id="cancel-reservation-form"
+          class="secondary-button">
+          Volver
+        </button>
+      </div>
+
+    </form>
+  </section>
+</div>
+<!-- FIN FORMULARIO DE RESERVA -->
+
+    <section class="content-card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MI ACTIVIDAD</p>
+          <h2>Mis números</h2>
+          <p class="muted">Aquí podrás consultar tus reservas y participaciones.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>RIFA</th>
+              <th>NÚMERO</th>
+              <th>PRECIO</th>
+              <th>FECHA DE RESERVA</th>
+              <th>ESTADO</th>
+            </tr>
+          </thead>
+
+          <tbody id="participant-table">
+            <tr>
+              <td colspan="5">Cargando participaciones...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      LOTO RICHI · Organiza. Participa. Gana.
+    </footer>
+
+  </main>
+</body>
+</html>

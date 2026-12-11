@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <title>LOTO RICHI | Acceso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <main class="access-shell">
+    <section class="brand-panel">
+      <a class="brand" href="./index.html" aria-label="LOTO RICHI inicio">
+        <span class="brand-dot"></span>
+        <span>LOTO<span class="brand-accent">RICHI</span></span>
+      </a>
+      <div class="brand-copy">
+        <p class="eyebrow">PLATAFORMA DE RIFAS</p>
+        <h1>Tu próxima oportunidad comienza aquí.</h1>
+        <p class="brand-description">Un espacio para organizar, participar y gestionar rifas con claridad y confianza.</p>
+      </div>
+      <p class="brand-footer">ORGANIZA. PARTICIPA. GANA.</p>
+    </section>
+
+    <section class="access-panel">
+      <div class="access-content">
+        <p class="eyebrow">BIENVENIDO</p>
+        <h2>¿Cómo deseas ingresar?</h2>
+        <p class="intro">Selecciona tu perfil para continuar.</p>
+
+              <div class="role-list" id="role-list">
+
+                  <a class="role-card" href="#" data-role="platform_admin">
+                      <span class="role-icon">⌘</span>
+                      <span class="role-copy">
+                  <strong>Administrador</strong>
+                  <small>Control general de la plataforma</small>
+                </span>
+                <span class="role-arrow">›</span>
+              </a>
+
+              <a class="role-card" href="#" data-role="organizer">
+                    <span class="role-icon">▦</span>
+                    <span class="role-copy">
+                  <strong>Organizador</strong>
+                  <small>Gestiona tus rifas y participantes</small>
+                </span>
+                <span class="role-arrow">›</span>
+                </a>
+                  <a class="role-card" href="#" data-role="participant">
+                    <span class="role-icon">◎</span>
+                    <span class="role-copy">
+                  <strong>Participante</strong>
+                  <small>Compra números y consulta tus rifas</small>
+                    </span>
+                    <span class="role-arrow">›</span>
+                </a>
+            </div>
+            <div class="auth-box hidden" id="auth-box">
+                  <button type="button" id="back-button" class="back-button">
+                  ← Volver
+                  </button>
+
+                <p class="eyebrow" id="selected-role-label"></p>
+                <h2 id="auth-title">Ingresa tus credenciales</h2>
+                <p id="auth-description" class="intro"></p>
+
+                <form id="login-form">
+                  <label class="field">
+                    <span id="identity-label">Correo electrónico</span>
+                    <input
+                        id="identity"
+                        type="email"
+                        placeholder="Ingresa tu correo"
+                        required
+                        >
+                  </label>
+
+                  <label class="field">
+                    <span>Contraseña</span>
+                    <input
+                        id="password"
+                        type="password"
+                        placeholder="Ingresa tu contraseña"
+                        required
+                        >
+                  </label>
+
+                  <button
+                    type="button"
+                    id="forgot-password"
+                    style="display:block; margin-left:auto; padding:6px 0; border:0; background:transparent; color:#b78cff; cursor:pointer; font-family:inherit;"
+                >
+                    ¿Olvidaste tu contraseña?
+                </button>
+                
+                    <button type="button" id="toggle-password">
+                        Mostrar
+                    </button>
+
+                    <button type="submit" id="login-button" class="primary-button">
+                          Ingresar
+                    </button>
+                    </form>
+
+                      <p id="feedback" class="access-message" role="status" aria-live="polite"></p>
+                  </div>
+        <div class="connection-note">
+            <span class="connection-dot"></span>
+            <span id="connection-status">Portal LOTORICHI</span>
+      </div>
+    </section>
+  </main>
+  
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

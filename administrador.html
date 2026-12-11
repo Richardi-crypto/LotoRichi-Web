@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111"><title>LOTO RICHI | Administrador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/administrador.css"><script type="module" src="./js/administrador.js"></script>
+</head>
+<body>
+<main class="admin-shell">
+<header class="topbar"><div class="brand">LOTO<span>RICHI</span></div><div><span id="admin-name">Administrador</span> <button id="logout-button" class="logout">Cerrar sesión</button></div></header>
+<section class="intro"><p class="eyebrow">CONTROL GENERAL DE LA PLATAFORMA</p><h1>Panel de administración</h1><p>Supervisa organizadores, autorizaciones y rifas registradas en LOTORICHI.</p></section>
+<section class="metrics">
+<article><small>Organizadores registrados</small><strong id="organizer-count">—</strong></article>
+<article><small>Rifas registradas</small><strong id="raffle-count">—</strong></article>
+<article><small>Perfiles habilitados</small><strong id="profile-count">—</strong></article>
+</section>
+
+<section class="panel">
+  <div class="section-heading">
+    <div>
+      <h2>Gestión de organizadores</h2>
+      <p>Administra las cuentas y autorizaciones de los organizadores de LOTORICHI.</p>
+    </div>
+    <button id="add-organizer-button" class="primary-button">
+      + Nuevo organizador
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Organizador</th>
+          <th>Estado</th>
+          <th>Rifas autorizadas</th>
+          <th>Rifas utilizadas</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="organizer-table">
+        <tr>
+          <td colspan="5">Todavía no hay organizadores registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- GESTIÓN DE PAQUETES -->
+<section class="panel" id="packages-section">
+  <div class="section-heading">
+    <div>
+      <h2>Paquetes de LOTORICHI</h2>
+      <p>Administra los precios y las autorizaciones disponibles para los organizadores.</p>
+    </div>
+
+    <button id="add-package-button" class="primary-button">
+      + Nuevo paquete
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Paquete</th>
+          <th>Precio</th>
+          <th>Rifas autorizadas</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="packages-table">
+        <tr>
+          <td colspan="5">Cargando paquetes...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="organizer-modal" class="admin-modal hidden">
+  <div class="admin-modal-content">
+    <button id="close-organizer-modal" class="modal-close" type="button">×</button>
+
+    <p class="eyebrow">GESTIÓN DE CUENTAS</p>
+    <h2>Nuevo organizador</h2>
+    <p>Ingresa los datos del organizador que deseas registrar.</p>
+
+    <form id="organizer-form">
+      <label for="organizer-name">Nombre completo o empresa</label>
+      <input id="organizer-name" name="name" type="text"
+        placeholder="Nombre del organizador" required>
+
+      <label for="organizer-email">Correo electrónico</label>
+      <input id="organizer-email" name="email" type="email"
+        placeholder="correo@ejemplo.com" required>
+
+      <label for="organizer-authorization">Cantidad de rifas autorizadas</label>
+      <input id="organizer-authorization" name="authorization"
+        type="number" min="0" value="1" required>
+
+      <div class="modal-actions">
+        <button type="button" id="cancel-organizer" class="secondary-button">
+          Cancelar
+        </button>
+        <button type="submit" class="primary-button">
+          Registrar organizador
+        </button>
+      </div>
+    </form>
+
+    <p id="organizer-form-message" role="status"></p>
+  </div>
+</section>
+
+<p id="admin-message" class="message" role="status"></p>
+</main>
+</body></html>

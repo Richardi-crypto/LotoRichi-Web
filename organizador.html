@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>LOTO RICHI | Panel del organizador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/organizador.css">
+  <script type="module" src="./js/organizador.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="./organizador.html"><span class="brand-dot"></span> LOTO<span>RICHI</span></a>
+      <div class="side-caption">ESPACIO DE TRABAJO</div>
+      <nav class="navigation">
+        <a class="nav-item active" href="./organizador.html"><span>▦</span> Resumen</a>
+        <button class="nav-item" data-soon="Mis rifas"><span>◈</span> Mis rifas</button>
+        <button class="nav-item" data-soon="Participantes"><span>◎</span> Participantes</button>
+        <button class="nav-item" data-soon="Reservas y pagos"><span>◇</span> Reservas y pagos</button>
+        <button class="nav-item" data-soon="Estadísticas"><span>▤</span> Estadísticas</button>
+        <button class="nav-item" data-soon="Configuración"><span>⚙</span> Configuración</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="account-mini"><span class="avatar">O</span><div><strong id="side-name">Organizador</strong><small>Cuenta organizadora</small></div></div>
+        <button id="logout-button" class="logout-button">↪ Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow">PANEL DE CONTROL</p><h1>Resumen</h1></div>
+        <div class="topbar-right"><span class="status-pill"><i></i> Cuenta conectada</span><span class="avatar avatar-large" id="top-avatar">O</span></div>
+      </header>
+
+      <section class="welcome-row">
+        <div><p class="muted-label">BIENVENIDO/A</p><h2 id="welcome-name">Tu espacio de organización</h2><p class="muted">Administra tus rifas y supervisa su actividad desde un solo lugar.</p></div>
+        <button class="primary-button" id="new-raffle-button" type="button">＋ Nueva rifa</button>
+      </section>
+
+      <div class="notice hidden" id="setup-notice"></div>
+
+      <section class="metrics-grid">
+        <article class="metric-card"><div class="metric-top"><span>Rifas autorizadas</span><span class="metric-icon violet">◈</span></div><strong id="authorized-count">—</strong><small>Límite asignado a tu cuenta</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Rifas utilizadas</span><span class="metric-icon amber">▦</span></div><strong id="used-count">—</strong><small>Autorizaciones consumidas</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Disponibles</span><span class="metric-icon green">✓</span></div><strong id="available-count">—</strong><small>Rifas que puedes crear</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Rifas en tu cuenta</span><span class="metric-icon blue">◎</span></div><strong id="raffle-count">—</strong><small>Total de rifas registradas</small></article>
+      </section>
+
+<!-- ============================== -->
+<!-- PAQUETES DE LOTORICHI -->
+<!-- ============================== -->
+
+<section class="content-card" id="packages-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">CRECIMIENTO</p>
+      <h2>Comprar paquetes</h2>
+      <p class="muted">
+        Adquiere autorizaciones para publicar nuevas rifas en LOTORICHI.
+      </p>
+    </div>
+  </div>
+
+  <div id="available-packages" class="packages-grid">
+    <p class="muted">Cargando paquetes disponibles...</p>
+  </div>
+</section>
+
+<section class="content-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">GESTIÓN</p>
+      <h2>Mis rifas</h2>
+      <p class="muted">Aquí aparecerán las rifas asociadas a tu cuenta.</p>
+    </div>
+    <span class="count-label" id="raffle-total-label">0 rifas</span>
+  </div>
+
+        <div class="table-wrap">
+
+    <table>
+      <thead>
+        <tr>
+          <th>RIFA</th>
+          <th>NÚMEROS</th>
+          <th>PRECIO</th>
+          <th>FECHA DEL SORTEO</th>
+          <th>ESTADO</th>
+          <th>ACCIONES</th>
+        </tr>
+      </thead>
+
+      <tbody id="raffle-table">
+        <tr>
+          <td colspan="6" class="empty-cell">
+            Cargando tus rifas…
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECCIÓN RESERVAS Y PAGOS -->
+<section class="content-card hidden" id="reservations-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">GESTIÓN</p>
+      <h2>Reservas y pagos</h2>
+      <p class="muted">
+        Consulta las reservas realizadas y verifica los pagos de los participantes.
+      </p>
+    </div>
+  </div>
+
+<!-- COLA DE RECORDATORIOS WHATSAPP -->
+      <div id="reminder-queue"></div>
+
+      <div class="table-wrap">
+        <table>
+      <thead>
+        
+<tr>
+  <th>PARTICIPANTE</th>
+  <th>TELÉFONO</th>
+  <th>RIFA</th>
+  <th>NÚMERO</th>
+  <th>TOTAL</th>
+  <th>FECHA</th>
+  <th>MEDIO DE PAGO</th>
+  <th>N.º OPERACIÓN</th>
+  <th>COMPROBANTE</th>
+  <th>ESTADO</th>
+  <th>ACCIÓN</th>
+</tr>
+
+      </thead>
+      <tbody id="organizer-reservations-table">
+        <tr>
+          <td colspan="11" class="empty-cell">
+            Cargando reservas...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECCIÓN PARTICIPANTES -->
+<section class="content-card hidden" id="participants-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">GESTIÓN</p>
+      <h2>Participantes</h2>
+      <p class="muted">
+        Consulta los participantes y los números que han reservado en tus rifas.
+      </p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>PARTICIPANTE</th>
+          <th>RIFA</th>
+          <th>NÚMEROS</th>
+          <th>TOTAL</th>
+          <th>ESTADO</th>
+        </tr>
+      </thead>
+      <tbody id="organizer-participants-table">
+        <tr>
+          <td colspan="5" class="empty-cell">
+            Cargando participantes...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CONFIGURACIÓN DE MEDIOS DE PAGO -->
+<section class="content-card hidden" id="payment-settings-section">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">CONFIGURACIÓN</p>
+      <h2>Mis medios de pago</h2>
+      <p class="muted">
+        Configura las cuentas donde recibirás los pagos de tus participantes.
+      </p>
+    </div>
+  </div>
+
+  <form id="payment-settings-form">
+
+    <!-- YAPE -->
+    <div class="content-card">
+      <h3>Yape</h3>
+
+      <label class="field">
+        Número de celular
+        <input type="tel" name="yape_phone" placeholder="999 999 999">
+      </label>
+
+      <label class="field">
+        Titular de la cuenta
+        <input type="text" name="yape_holder" placeholder="Nombre del titular">
+      </label>
+
+      <label class="field">
+  Código QR de Yape
+  <input type="file" name="yape_qr" accept="image/*">
+</label>
+<img id="yape-qr-preview" class="payment-qr-preview hidden" alt="QR de Yape">
+  </div>
+
+  <!-- PLIN -->
+<div class="content-card">
+    <h3>Plin</h3>
+    
+      <label class="field">
+        Número de celular
+        <input type="tel" name="plin_phone" placeholder="999 999 999">
+      </label>
+
+      <label class="field">
+        Titular de la cuenta
+        <input type="text" name="plin_holder" placeholder="Nombre del titular">
+      </label>
+
+      <label class="field">
+      Código QR de Plin
+    <input type="file" name="plin_qr" accept="image/*">
+    </label>
+    <img id="plin-qr-preview" class="payment-qr-preview hidden" alt="QR de Plin">
+     
+    </div>
+
+    <!-- TRANSFERENCIA -->
+    <div class="content-card">
+      <h3>Transferencia bancaria</h3>
+
+      <label class="field">
+        Banco
+        <input type="text" name="bank_name" placeholder="Nombre del banco">
+      </label>
+
+      <label class="field">
+        Titular de la cuenta
+        <input type="text" name="bank_holder" placeholder="Nombre del titular">
+      </label>
+      <label class="field">
+        Tipo de cuenta
+          <select name="bank_account_type">
+          <option value="">Selecciona el tipo de cuenta</option>
+          <option value="Ahorros">Cuenta de ahorros</option>
+          <option value="Corriente">Cuenta corriente</option>
+          </select>
+      </label>
+
+      <label class="field">
+        Número de cuenta
+        <input type="text" name="bank_account" placeholder="Número de cuenta">
+      </label>
+
+      <label class="field">
+        Código de cuenta interbancario (CCI)
+        <input type="text" name="bank_cci" placeholder="Número de CCI">
+      </label>
+    </div>
+
+    <!-- EFECTIVO -->
+    <div class="content-card">
+      <h3>Pago en efectivo</h3>
+
+      <label class="field">
+        Instrucciones para el participante
+        <textarea name="cash_instructions"
+          placeholder="Indica cómo coordinar el pago en efectivo."></textarea>
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button type="submit" class="primary-button">
+        Guardar medios de pago
+      </button>
+    </div>
+
+  </form>
+</section>
+<!-- FIN DE CONFIGURACIÓN DE MEDIOS DE PAGO -->
+
+<p class="page-foot">LOTO RICHI · Organiza. Participa. Gana.</p>
+</main>
+</div>
+
+  <div class="modal-backdrop hidden" id="raffle-modal" aria-hidden="true">
+    <section class="raffle-modal" role="dialog" aria-modal="true" aria-labelledby="raffle-modal-title">
+      <div class="modal-heading">
+        <div><p class="eyebrow">NUEVA PUBLICACIÓN</p><h2 id="raffle-modal-title">Crear una rifa</h2><p class="muted">Completa los datos principales. La rifa se guardará como borrador.</p></div>
+        <button type="button" class="modal-close" id="close-raffle-modal" aria-label="Cerrar">×</button>
+      </div>
+      <form id="raffle-form">
+        <div class="form-grid">
+          <label class="field field-wide">Nombre de la rifa<input name="title" type="text" maxlength="120" placeholder="Ej. Gran sorteo de aniversario" required></label>
+          <label class="field field-wide">Descripción <span class="optional">(opcional)</span><textarea name="description" rows="2" maxlength="1000" placeholder="Cuenta brevemente de qué trata la rifa"></textarea></label>
+          <label class="field field-wide">Premio principal<input name="prize_description" type="text" maxlength="500" placeholder="Ej. Motocicleta 0 km" required></label>
+          <label class="field">Cantidad de números<select name="number_quantity" required><option value="" disabled selected>Selecciona</option><option value="100">100</option><option value="500">500</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000">10,000</option><option value="custom">Otra cantidad</option></select></label>
+          <label class="field hidden" id="custom-quantity-field">Cantidad personalizada<input name="custom_quantity" type="number" min="1" max="100000" step="1" placeholder="Ej. 250"></label>
+          <label class="field">Precio por número (S/)<input name="ticket_price" type="number" min="0.01" max="1000000" step="0.01" placeholder="Ej. 10.00" required></label>
+          <label class="field">Fecha y hora del sorteo<input name="draw_at" type="datetime-local" required></label>
+          <label class="field">Tiempo de reserva<select name="reservation_minutes" required><option value="15">15 minutos</option><option value="30" selected>30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option><option value="120">120 minutos</option></select></label>
+          <label class="field field-wide">Imagen del premio mediante enlace <span class="optional">(opcional)</span><input name="main_image_url" type="url" maxlength="1000" placeholder="https://..."><small>La carga directa de imágenes se habilitará al configurar el almacenamiento.</small></label>
+          <fieldset class="field field-wide payment-fieldset"><legend>Métodos de pago aceptados</legend><div class="payment-options">
+            <label><input type="checkbox" name="payment_methods" value="yape"> Yape</label>
+            <label><input type="checkbox" name="payment_methods" value="plin"> Plin</label>
+            <label><input type="checkbox" name="payment_methods" value="bank_transfer"> Transferencia bancaria</label>
+            <label><input type="checkbox" name="payment_methods" value="cash"> Efectivo</label>
+          </div></fieldset>
+          
+<fieldset class="field field-wide payment-fieldset" id="promotion-settings">
+  <legend>Configuración de promociones</legend>
+
+  <label>
+    <input
+      type="checkbox"
+      name="promotions_enabled"
+      id="promotions-enabled"
+    >
+    Activar promociones para esta rifa
+  </label>
+
+  <div id="promotion-options" class="hidden">
+
+     <div class="field">
+      <strong>Promociones de la rifa</strong>
+      <p class="muted">
+        Define la cantidad de números y el precio de cada oferta.
+      </p>
+
+      <div id="promotion-list"></div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        id="add-promotion"
+      >
+        + Crear nueva promoción
+      </button>
+    </div>
+
+  </div>
+</fieldset>
+
+          <label class="field field-wide">Bases y condiciones <span class="optional">(opcional)</span><textarea name="terms" rows="3" maxlength="5000" placeholder="Indica las condiciones de participación y del sorteo"></textarea></label>
+        </div>
+        <div class="form-note">La rifa se creará en estado <strong>Borrador</strong>. No estará visible al público hasta que decidas publicarla.</div>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="cancel-raffle">Cancelar</button><button type="submit" class="primary-button" id="save-raffle-button">Crear rifa</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

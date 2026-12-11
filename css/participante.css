@@ -1,0 +1,1495 @@
+
+/* =================================
+   LOTORICHI - PANEL PARTICIPANTE
+================================= */
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+
+.admin-shell {
+    width: min(1200px, calc(100% - 24px));
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 32px;
+    box-sizing: border-box;
+}
+
+
+@media (max-width: 600px) {
+    .admin-shell {
+        width: calc(100% - 16px);
+        padding: 20px 12px;
+    }
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #303039;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.brand span {
+  color: #ffb900;
+}
+
+.intro {
+  margin: 38px 0;
+}
+
+.intro h1 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.intro p {
+  color: #a9a9b8;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.metric-card {
+  background: #1c1c22;
+  border: 1px solid #303039;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.metric-card strong {
+  display: block;
+  font-size: 30px;
+  margin: 15px 0 8px;
+  color: #ffffff;
+}
+
+.metric-card small,
+.metric-top span {
+  color: #a9a9b8;
+}
+
+.content-card {
+  background: #1c1c22;
+  border: 1px solid #303039;
+  border-radius: 12px;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.section-heading {
+  margin-bottom: 24px;
+}
+
+.section-heading h2 {
+  font-size: 21px;
+  margin: 8px 0;
+}
+
+.muted {
+  color: #a9a9b8;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  color: #a9a9b8;
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 16px 12px;
+  border-bottom: 1px solid #363640;
+}
+
+td {
+  padding: 17px 12px;
+  border-bottom: 1px solid #303039;
+  font-size: 13px;
+}
+
+.status-tag {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.status-tag.active {
+  background: #173c2c;
+  color: #4ade80;
+}
+
+.status-tag.draft {
+  background: #403019;
+  color: #ffb900;
+}
+
+.footer {
+  margin-top: 24px;
+  color: #77778a;
+  font-size: 11px;
+}
+
+@media (max-width: 850px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-shell {
+    width: calc(100% - 28px);
+  }
+
+  
+#participant-summary.metrics-grid {
+    grid-template-columns: 1fr !important;
+    width: 100%;
+    min-width: 0;
+}
+
+  .content-card {
+    padding: 15px;
+  }
+}
+
+
+
+/* =================================
+   SELECTOR DE NÚMEROS LOTORICHI
+================================= */
+
+#number-selector-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+#number-selector-modal.hidden {
+  display: none;
+}
+
+#number-selector-modal .content-card {
+  width: min(900px, 100%);
+  max-height: 94vh;
+  overflow-y: auto;
+}
+
+/* LEYENDA DE ESTADOS */
+
+.number-selector-legend {
+  position: sticky;
+  top: -1px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  margin: 12px 0;
+  background: #f4eaff;
+  color: #24103f;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* CUADRÍCULA */
+
+#number-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 9px;
+  margin: 20px 0;
+}
+
+/* TARJETAS DEL SELECTOR DE NUMEROS */
+
+.number-option {
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1.2 / 1;
+    padding: 4px;
+    border: 1px solid #d5d5df;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #171717;
+    cursor: pointer;
+
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(18px, 2.2vw, 28px);
+    line-height: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+/* NUMEROS DE 100 EN ADELANTE */
+
+.number-option[data-number-length="3"] {
+    font-size: clamp(15px, 1.8vw, 22px);
+}
+
+.number-option[data-number-length="4"] {
+    font-size: clamp(13px, 1.5vw, 19px);
+}
+
+.number-option[data-number-length="5"] {
+    font-size: clamp(11px, 1.3vw, 16px);
+}
+
+/* SELECCIONADO */
+
+.number-option.selected {
+    background: #FFD54A;
+    color: #171717;
+    border-color: #e5b900;
+}
+
+/* RESERVADO - PENDIENTE DE PAGO */
+
+.number-option.reserved {
+    background: #FF6A00;
+    color: #ffffff;
+    border-color: #e85d00;
+    cursor: not-allowed;
+}
+
+/* COMPRADO - PAGO CONFIRMADO */
+
+.number-option.purchased {
+    background: #7A26FF;
+    color: #ffffff;
+    border-color: #6415df;
+    cursor: not-allowed;
+}
+
+/* EFECTO AL PASAR EL CURSOR */
+
+.number-option:not(:disabled):hover {
+    transform: translateY(-2px);
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 600px) {
+  #number-selector-modal {
+    padding: 6px;
+  }
+
+  #number-selector-modal .content-card {
+    padding: 12px;
+    max-height: 96vh;
+  }
+
+  #number-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .number-selector-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .number-option {
+    font-size: 85%;
+  }
+}
+
+@media (max-width: 360px) {
+  #number-grid {
+    gap: 6px;
+  }
+}
+
+/* MUESTRAS DE COLOR EN LA LEYENDA */
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.legend-item strong,
+.legend-item small {
+  display: block;
+}
+
+.legend-item strong {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.legend-item small {
+  font-size: 11px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+.legend-ball {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.legend-ball.available {
+  background: #FFFFFF;
+  border: 1px solid #cccccc;
+}
+
+.legend-ball.selected {
+  background: #FFD54A;
+}
+
+.legend-ball.reserved {
+  background: #F36B21;
+}
+
+.legend-ball.purchased {
+  background: #7A26FF;
+}
+
+@media (max-width: 600px) {
+  .legend-ball {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+
+  .legend-item strong {
+    font-size: 12px;
+  }
+
+  .legend-item small {
+    font-size: 10px;
+  }
+}
+
+/* Distribución del precio y fecha del sorteo */
+.raffle-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.raffle-info-row p {
+    margin: 0;
+}
+
+
+/* TARJETAS DE RIFAS: DISEÑO HORIZONTAL */
+
+.raffle-public-card {
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.raffle-card-layout {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.raffle-card-image {
+  min-width: 0;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.raffle-card-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.raffle-image-placeholder {
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  background: #292832;
+  color: #aaa;
+}
+
+.raffle-card-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.raffle-card-content h3,
+.raffle-card-content h2,
+.raffle-card-content p {
+  margin: 0;
+}
+
+.raffle-card-content .raffle-info-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.raffle-card-content .primary-button {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 600px) {
+  .raffle-card-layout {
+    grid-template-columns: 38% 1fr;
+    gap: 10px;
+  }
+
+  .raffle-card-image,
+  .raffle-card-image img {
+    min-height: 150px;
+  }
+
+  .raffle-card-content {
+    gap: 7px;
+  }
+
+  .raffle-card-content h3 {
+    font-size: 14px;
+  }
+
+  .raffle-card-content .raffle-prize h2 {
+    font-size: 17px;
+  }
+
+  .raffle-card-content .raffle-info-row {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .raffle-card-content .primary-button {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+}
+
+
+/* AJUSTE FINO PARA CELULARES */
+
+@media (max-width: 600px) {
+  .raffle-public-card {
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .raffle-card-layout {
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .raffle-card-image,
+  .raffle-card-image img {
+    min-width: 0;
+    min-height: 135px;
+  }
+
+  .raffle-card-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    gap: 7px;
+  }
+
+  .raffle-card-content h3 {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .raffle-card-content .raffle-prize h2 {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .raffle-card-content .raffle-info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .raffle-card-content .primary-button {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 4px;
+    font-size: 11px;
+    white-space: normal;
+  }
+}
+
+
+/* RESUMEN DEL PARTICIPANTE */
+
+#participant-summary {
+    display: none;
+}
+
+#participant-summary:not(.hidden) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    gap: 10px;
+    margin: 8px 0 20px;
+}
+
+#participant-summary .metric-card {
+    background: #FFB900;
+    color: #111111;
+    border: 1px solid #E5A600;
+    border-radius: 10px;
+    padding: 12px;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+#participant-summary .metric-card strong {
+    display: block;
+    color: #111111;
+    font-size: 23px;
+    margin: 5px 0;
+}
+
+#participant-summary .metric-card small,
+#participant-summary .metric-top span {
+    display: block;
+    color: #111111;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+#toggle-summary-button {
+    background: #FFB900;
+    color: #111111;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 0 8px;
+}
+
+
+@media (max-width: 520px) {
+    #participant-summary:not(.hidden) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        max-width: 100%;
+        gap: 8px;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    #participant-summary .metric-card {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    #participant-summary .metric-card strong {
+        font-size: 19px;
+    }
+
+    #participant-summary .metric-card small,
+    #participant-summary .metric-top span {
+        font-size: 10px;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+}
+
+
+/* =================================
+   MODAL INDEPENDIENTE DE PAGO
+================================= */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.82);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    width: min(520px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 26px;
+    background: #1c1c22;
+    color: #ffffff;
+    border: 1px solid #383842;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    color: #ffb900;
+}
+
+@media (max-width: 520px) {
+    .modal {
+        padding: 10px;
+    }
+
+    .modal-content {
+        padding: 18px;
+    }
+}
+
+/* ==========================================
+   LOTORICHI - MEJORA VISUAL PARTICIPANTE
+   VERSION 1
+========================================== */
+
+/* PRESENTACIÓN GENERAL */
+
+.admin-shell {
+    max-width: 1180px;
+}
+
+.intro {
+    margin: 42px 0 30px;
+}
+
+.intro h1 {
+    font-size: clamp(25px, 4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.intro > p:last-child {
+    line-height: 1.7;
+}
+
+/* TARJETAS PRINCIPALES */
+
+.content-card {
+    border-radius: 16px;
+    border-color: #34343f;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+/* TARJETAS DE RIFAS */
+
+.raffle-public-card {
+    border: 1px solid #393943;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #222229, #19191f);
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.raffle-public-card:hover {
+    transform: translateY(-3px);
+    border-color: #ffb900;
+}
+
+.raffle-card-image {
+    border-radius: 12px;
+    background: #292832;
+}
+
+.raffle-card-content h3 {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.raffle-card-content .raffle-prize h2 {
+    font-size: 25px;
+    color: #ffb900;
+    font-weight: 800;
+}
+
+/* BOTONES */
+
+.primary-button,
+#toggle-summary-button {
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform .2s ease, filter .2s ease;
+}
+
+.primary-button:hover,
+#toggle-summary-button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.secondary-button,
+.logout {
+    border-radius: 10px;
+}
+
+/* FORMULARIOS */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 16px 0;
+    font-weight: 600;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    box-sizing: border-box;
+    border: 1px solid #41414c;
+    border-radius: 9px;
+    background: #111114;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.field input:focus,
+.field select:focus {
+    outline: none;
+    border-color: #ffb900;
+    box-shadow: 0 0 0 3px rgba(255, 185, 0, .12);
+}
+
+/* SELECTOR DE NÚMEROS */
+
+#number-selector-modal .content-card,
+#reservation-form-modal .content-card {
+    border-radius: 18px;
+    border-color: #444450;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+
+#number-selector-title,
+#reservation-form-modal h2 {
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.number-selector-legend {
+    background: #25252d;
+    color: #ffffff;
+    border: 1px solid #41414c;
+}
+
+.number-option {
+    border-radius: 10px;
+    transition: all .18s ease;
+}
+
+.number-option:not(:disabled):hover {
+    border-color: #ffb900;
+    box-shadow: 0 4px 12px rgba(255, 185, 0, .2);
+}
+
+/* TABLA DE PARTICIPACIONES */
+
+.table-wrap table {
+    min-width: 620px;
+}
+
+.table-wrap th {
+    white-space: nowrap;
+}
+
+.table-wrap td {
+    vertical-align: middle;
+}
+
+/* MÓVILES */
+
+@media (max-width: 600px) {
+    .intro {
+        margin: 28px 0 22px;
+    }
+
+    .intro h1 {
+        font-size: 25px;
+    }
+
+    .content-card {
+        border-radius: 13px;
+        padding: 16px;
+    }
+
+    .section-heading h2 {
+        font-size: 19px;
+    }
+
+    #number-selector-title,
+    #reservation-form-modal h2 {
+        font-size: 20px;
+    }
+
+    .raffle-card-content h3 {
+        font-size: 13px;
+    }
+
+    .raffle-card-content .raffle-prize h2 {
+        font-size: 17px;
+    }
+}
+
+/* LOTORICHI - AJUSTE DE ANCHO EN ESCRITORIO */
+@media (min-width: 1024px) {
+  body .admin-shell {
+    width: calc(100% - 64px) !important;
+    max-width: 1180px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+/* ==========================================
+   MODAL DE DATOS DEL PARTICIPANTE
+========================================== */
+
+#reservation-form-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.82);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+#reservation-form-modal.hidden {
+    display: none !important;
+}
+
+#reservation-form-modal > .content-card {
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: auto;
+    padding: 30px;
+    border: 1px solid #444450;
+    border-radius: 18px;
+    background: #1c1c22;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+#reservation-form-modal h2 {
+    color: #ffb900;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+#reservation-form-modal .field {
+    margin: 16px 0;
+}
+
+@media (max-width: 600px) {
+    #reservation-form-modal {
+        padding: 10px;
+        align-items: flex-start;
+    }
+
+    #reservation-form-modal > .content-card {
+        max-height: 95vh;
+        padding: 20px 16px;
+    }
+}
+
+
+/* ==========================================
+   LOTORICHI - FORMULARIO DE PAGO RESPONSIVE
+   Diseño mobile-first
+========================================== */
+
+#real-payment-modal {
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+#real-payment-modal .modal-content {
+    width: min(700px, 100%);
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 30px;
+    margin: auto;
+    border-radius: 20px;
+    background: #1c1c22;
+    border: 1px solid #383842;
+    box-sizing: border-box;
+}
+
+#real-payment-modal h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+#real-payment-modal #real-payment-summary {
+    font-size: 15px;
+    margin-bottom: 22px;
+}
+
+#real-payment-modal #real-payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#real-payment-modal label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #eeeeF5;
+    margin-top: 8px;
+}
+
+#real-payment-modal input,
+#real-payment-modal select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    border: 1px solid #454550;
+    background: #292932;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#real-payment-modal #real-payment-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+#real-payment-modal #real-payment-details img {
+    display: block;
+    width: min(240px, 100%);
+    max-height: 280px;
+    object-fit: contain;
+    margin: 12px auto;
+    border-radius: 12px;
+}
+
+#real-payment-modal .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+#real-payment-modal .form-actions button {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* TABLETAS Y CELULARES */
+
+@media (max-width: 600px) {
+
+    #real-payment-modal {
+        align-items: flex-start;
+        padding: 10px;
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    #real-payment-modal .modal-content {
+        width: 100%;
+        max-height: 96dvh;
+        padding: 20px 16px;
+        margin: auto;
+        border-radius: 16px;
+    }
+
+    #real-payment-modal h2 {
+        font-size: 22px;
+    }
+
+    #real-payment-modal #real-payment-summary {
+        font-size: 14px;
+    }
+
+    #real-payment-modal #real-payment-details img {
+        width: min(220px, 85%);
+        max-height: 240px;
+    }
+
+    #real-payment-modal input,
+    #real-payment-modal select {
+        min-height: 48px;
+        font-size: 16px;
+    }
+
+    #real-payment-modal .form-actions button {
+        min-height: 50px;
+        font-size: 15px;
+    }
+}
+
+/* CELULARES PEQUEÑOS */
+
+@media (max-width: 360px) {
+    #real-payment-modal .modal-content {
+        padding: 16px 12px;
+    }
+
+    #real-payment-modal h2 {
+        font-size: 20px;
+    }
+}
+
+/* ==========================================
+   LOTORICHI - PERFIL DEL PARTICIPANTE
+========================================== */
+
+.participant-nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.profile-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #454550;
+    border-radius: 10px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.profile-nav-link:hover {
+    border-color: #ffb900;
+    color: #ffb900;
+}
+
+.participant-profile-card {
+    scroll-margin-top: 24px;
+    border: 1px solid #3b3b46;
+}
+
+.participant-profile-card .section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.participant-profile-card h2 {
+    margin: 8px 0;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.profile-status {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border: 1px solid rgba(255, 185, 0, .35);
+    border-radius: 20px;
+    background: rgba(255, 185, 0, .10);
+    color: #ffcc45;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.profile-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+}
+
+.profile-fields .field {
+    min-width: 0;
+}
+
+.profile-fields input,
+.profile-fields select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.profile-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.profile-actions .primary-button {
+    min-width: 190px;
+    min-height: 44px;
+    padding: 11px 20px;
+}
+
+.profile-actions p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+
+    .participant-nav {
+        gap: 8px;
+    }
+
+    .profile-nav-link {
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 12px;
+    }
+
+    .participant-profile-card .section-heading {
+        flex-direction: column;
+    }
+
+    .profile-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-actions {
+        width: 100%;
+    }
+
+    .profile-actions .primary-button {
+        width: 100%;
+    }
+}
+
+/* RESUMEN DE COMPRA: TOTAL Y NÚMEROS */
+.selection-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  margin: 18px 0;
+  padding: 18px 22px;
+  box-sizing: border-box;
+  background: linear-gradient(120deg, #21132f, #35204d);
+  border: 1px solid rgba(168, 85, 247, .4);
+  border-radius: 14px;
+}
+
+.selection-summary__total,
+.selection-summary__count {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.selection-summary__total span,
+.selection-summary__count span {
+  color: #d9c9ea;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+.selection-summary__total strong {
+  color: #f5d68a;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.selection-summary__count {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.selection-summary__count strong {
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 900;
+}
+
+@media (max-width: 480px) {
+  .selection-summary {
+    padding: 15px 12px;
+    gap: 8px;
+  }
+
+  .selection-summary__total strong {
+    font-size: 25px;
+  }
+
+  .selection-summary__count strong {
+    font-size: 24px;
+  }
+
+  .selection-summary__total span,
+  .selection-summary__count span {
+    font-size: 10px;
+  }
+}
+
+
+/* RESUMEN DE COMPRA: FONDO BLANCO */
+.selection-summary {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e8e0ef;
+  border-radius: 14px;
+  padding: 18px 24px;
+  min-height: 100px;
+  box-sizing: border-box;
+}
+
+.selection-summary__total span,
+.selection-summary__count span {
+  color: #6d28d9;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.selection-summary__total strong {
+  color: #6d28d9;
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.selection-summary__count {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.selection-summary__count strong {
+  color: #6d28d9;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+/* TARJETA PROMOCIONAL */
+#promotion-hint {
+  width: 100%;
+  margin: 14px 0;
+}
+
+#promotion-hint .promo-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px;
+  border: none;
+  border-radius: 15px;
+  background: #6d28d9;
+  color: #ffffff;
+  text-align: center;
+}
+
+#promotion-hint .promo-card__eyebrow {
+  color: #f5d68a;
+  font-size: 14px;
+  font-weight: 900;
+  margin: 0 0 12px;
+}
+
+#promotion-hint .promo-card__title {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 900;
+  margin: 0 0 16px;
+}
+
+#promotion-hint .promo-card__offer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: rgba(255,255,255,.16);
+  border-radius: 11px;
+}
+
+#promotion-hint .promo-card__offer-label {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#promotion-hint .promo-card__price {
+  color: #f5d68a;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+@media (max-width: 480px) {
+  .selection-summary {
+    padding: 15px 12px;
+  }
+
+  .selection-summary__total strong {
+    font-size: 25px;
+  }
+
+  .selection-summary__count strong {
+    font-size: 24px;
+  }
+
+  #promotion-hint .promo-card__title {
+    font-size: 20px;
+  }
+}
+
+
+/* DISTRIBUCIÓN DEL TOTAL Y CONTADOR */
+.selection-summary {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100%;
+  min-height: 85px;
+  padding: 14px 20px;
+  gap: 15px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.selection-summary__total,
+.selection-summary__count {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.selection-summary__total strong {
+  font-size: 29px;
+  color: #6d28d9;
+  font-weight: 900;
+}
+
+.selection-summary__count {
+  margin-left: auto;
+  text-align: right;
+  align-items: flex-end;
+}
+
+.selection-summary__count strong {
+  font-size: 29px;
+  color: #6d28d9;
+  font-weight: 900;
+}
+
+/* PROMOCIÓN DEBAJO Y A TODO EL ANCHO */
+#promotion-hint {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  box-sizing: border-box;
+}
+
+#promotion-hint .promo-card {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .selection-summary {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .selection-summary__total strong,
+  .selection-summary__count strong {
+    font-size: 24px;
+  }
+}

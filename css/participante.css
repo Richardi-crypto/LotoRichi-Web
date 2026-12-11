@@ -1493,3 +1493,85 @@ td {
     font-size: 24px;
   }
 }
+
+
+/* =========================================
+   PAGINACIÓN DEL SELECTOR DE NÚMEROS
+   ========================================= */
+
+.number-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 24px 0;
+  padding: 14px;
+  background: #24212d;
+  border: 1px solid #494052;
+  border-radius: 14px;
+}
+
+.number-pagination button {
+  min-width: 125px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid #ffbd00;
+  border-radius: 9px;
+  background: #ffbd00;
+  color: #211a0a;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.number-pagination button:hover:not(:disabled) {
+  background: #ffd34d;
+  transform: translateY(-2px);
+}
+
+.number-pagination button:disabled {
+  background: #37323f;
+  border-color: #514b5b;
+  color: #aaa3b4;
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#page-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 145px;
+  padding: 12px 18px;
+  border: 2px solid #ffb900;
+  border-radius: 10px;
+  background: #38245c;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.3px;
+  box-shadow: 0 0 12px rgba(255, 185, 0, 0.2);
+}
+
+@media (max-width: 480px) {
+  .number-pagination {
+    gap: 9px;
+    padding: 12px 8px;
+  }
+
+  .number-pagination button {
+    min-width: 105px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  #page-indicator {
+  min-width: 135px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+}

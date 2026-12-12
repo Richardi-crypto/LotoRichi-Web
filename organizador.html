@@ -316,7 +316,32 @@
           <label class="field">Precio por número (S/)<input name="ticket_price" type="number" min="0.01" max="1000000" step="0.01" placeholder="Ej. 10.00" required></label>
           <label class="field">Fecha y hora del sorteo<input name="draw_at" type="datetime-local" required></label>
           <label class="field">Tiempo de reserva<select name="reservation_minutes" required><option value="15">15 minutos</option><option value="30" selected>30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option><option value="120">120 minutos</option></select></label>
-          <label class="field field-wide">Imagen del premio mediante enlace <span class="optional">(opcional)</span><input name="main_image_url" type="url" maxlength="1000" placeholder="https://..."><small>La carga directa de imágenes se habilitará al configurar el almacenamiento.</small></label>
+          <label class="field field-wide">
+    Imagen del premio <span class="optional">(opcional)</span>
+
+    <input
+        type="file"
+        name="raffle_image_file"
+        id="raffle-image-file"
+        accept="image/jpeg,image/png,image/webp"
+    >
+
+    <input
+        type="hidden"
+        name="main_image_url"
+        id="main-image-url"
+    >
+
+    <small>Formatos JPG, PNG y WEBP. Tamaño máximo: 5 MB.</small>
+
+    <div id="raffle-image-preview-container" hidden>
+        <img
+            id="raffle-image-preview"
+            alt="Vista previa de la imagen del premio"
+            style="max-width:220px; max-height:180px; object-fit:contain; margin-top:10px;"
+        >
+    </div>
+</label>
           <fieldset class="field field-wide payment-fieldset"><legend>Métodos de pago aceptados</legend><div class="payment-options">
             <label><input type="checkbox" name="payment_methods" value="yape"> Yape</label>
             <label><input type="checkbox" name="payment_methods" value="plin"> Plin</label>

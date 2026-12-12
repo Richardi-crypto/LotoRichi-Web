@@ -1056,68 +1056,187 @@ const numbers = (reservation.reservation_numbers || [])
     `;
   }).join('');
 
-  // ABRIR WHATSAPP CON EL MENSAJE DE LA RESERVA REAL
-reservationsTable.querySelectorAll('[data-real-reminder]').forEach(button => {
-  button.addEventListener('click', () => {
-    const reservation = reservationRows.find(
-      row => row.id === button.dataset.realReminder
-    );
 
-    if (!reservation) {
-      alert('No se encontró la reserva.');
-      return;
-    }
+  // WHATSAPP REAL: REGISTRAR, ABRIR Y CONFIRMAR ENVÍO
+  reservationsTable.querySelectorAll('[data-real-reminder]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const reservation = reservationRows.find(
+        row => row.id === button.dataset.realReminder
+      );
 
-    const participantData = reservation.participants;
-    const participant = Array.isArray(participantData)
-      ? participantData[0] || {}
-      : participantData || {};
+      if (!reservation) {
+        alert('No se encontró la reserva.');
+        return;
+      }
 
-    let phone = String(participant.phone || '').replace(/\D/g, '');
+      const participantData = reservation.participants;
+      const participant = Array.isArray(participantData)
+        ? participantData[0] || {}
+        : participantData || {};
 
-    // Agregar código de país de Perú si el número tiene 9 dígitos
-    if (phone.length === 9) {
-      phone = '51' + phone;
-    }
+      let phone = String(participant.phone || '').replace(/\D/g, '');
 
-    if (!phone || phone.length < 11) {
-      alert('El número de teléfono no tiene un formato válido.');
-      return;
-    }
+      if (phone.length === 9) {
+        phone = '51' + phone;
+      }
 
-    const raffleData = reservation.raffles;
-    const raffle = Array.isArray(raffleData)
-      ? raffleData[0] || {}
-      : raffleData || {};
+      if (!phone || phone.length < 11) {
+        alert('El número de teléfono no tiene un formato válido.');
+        return;
+      }
 
-    const numbers = (reservation.reservation_numbers || [])
-      .map(item => {
-        const data = item.raffle_numbers;
-        const number = Array.isArray(data) ? data[0] : data;
-        return number?.number_value;
-      })
-      .filter(value => value !== undefined && value !== null)
-      .join(', ');
+      const raffleData = reservation.raffles;
+      const raffle = Array.isArray(raffleData)
+        ? raffleData[0] || {}
+        : raffleData || {};
 
-    const name = participant.first_name || 'Hola';
-    const payment = reservation.payments?.[0] || {};
+      const numbers = (reservation.reservation_numbers || [])
+        .map(item => {
+          const data = item.raffle_numbers;
+          const number = Array.isArray(data) ? data[0] : data;
+          return number?.number_value;
+        })
+        .filter(value => value !== undefined && value !== null)
+        .join(', ');
 
-    let message;
+      const name = participant.first_name || 'Hola';
+      const payment = reservation.payments?.[0] || {};
 
-    if (payment.status === 'rejected') {
-      message = `Hola ${name}, te escribimos de LOTORICHI. El comprobante de tu reserva para la rifa "${raffle.title}" fue rechazado. Por favor, revisa el pago y vuelve a enviar tu comprobante. Números reservados: ${numbers}.`;
-    } else if (payment.receipt_url) {
-      message = `Hola ${name}, te escribimos de LOTORICHI. Hemos recibido tu comprobante de pago para la rifa "${raffle.title}". Tu pago está pendiente de revisión. Números: ${numbers}. Te avisaremos cuando sea validado.`;
-    } else {
-      message = `Hola ${name}, te escribimos de LOTORICHI para recordarte que tu reserva de la rifa "${raffle.title}" está pendiente de pago. Números reservados: ${numbers}. Importe: S/ ${Number(reservation.total_amount || 0).toFixed(2)}. Por favor, realiza el pago y envía tu comprobante para confirmar tus números.`;
-    }
+      let message;
+      let eventType;
 
-    const whatsappUrl =
-      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      if (payment.status === 'rejected') {
+        eventType = 'payment_rejected';
+        message = `Hola ${name}, te escribimos de LOTORICHI. El comprobante de tu reserva para la rifa "${raffle.title}" fue rechazado. Por favor, revisa el pago y vuelve a enviar tu comprobante. Números reservados: ${numbers}.`;
+      } else if (payment.receipt_url) {
+        eventType = 'receipt_received';
+        message = `Hola ${name}, te escribimos de LOTORICHI. Hemos recibido tu comprobante de pago para la rifa "${raffle.title}". Tu pago está pendiente de revisión. Números: ${numbers}. Te avisaremos cuando sea validado.`;
+      } else {
+        eventType = 'payment_reminder';
+        message = `Hola ${name}, te escribimos de LOTORICHI para recordarte que tu reserva de la rifa "${raffle.title}" está pendiente de pago. Números reservados: ${numbers}. Importe: S/ ${Number(reservation.total_amount || 0).toFixed(2)}. Por favor, realiza el pago y envía tu comprobante para confirmar tus números.`;
+      }
 
-    window.open(whatsappUrl, '_blank');
+      const whatsappUrl =
+        `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+      // Abrir la ventana antes de esperar la respuesta de Supabase.
+      const whatsappWindow = window.open('about:blank', '_blank');
+
+      if (!whatsappWindow) {
+        alert('El navegador bloqueó la ventana de WhatsApp. Permite las ventanas emergentes e inténtalo nuevamente.');
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'Preparando...';
+
+      try {
+        const logId = crypto.randomUUID();
+
+        const { error: logError } = await supabase
+          .schema('lotorichi')
+          .from('message_logs')
+          .insert({
+            id: logId,
+            organizer_id: organizer.id,
+            raffle_id: reservation.raffle_id,
+            reservation_id: reservation.id,
+            participant_id: null,
+            event_type: eventType,
+            status: 'prepared',
+            created_at: new Date().toISOString()
+          });
+
+        if (logError) throw logError;
+
+        // Abrir WhatsApp con el mensaje precargado.
+        whatsappWindow.location.href = whatsappUrl;
+
+        // Mostrar controles para confirmar el resultado al regresar.
+        const actionsCell = button.closest('tr')?.lastElementChild;
+
+        if (!actionsCell) {
+          throw new Error('No se encontró la celda de acciones de la reserva.');
+        }
+
+        const confirmation = document.createElement('div');
+        confirmation.className = 'message-log-confirmation';
+        confirmation.dataset.messageLog = logId;
+
+        confirmation.innerHTML = `
+          <p>¿Enviaste el mensaje?</p>
+          <button type="button" class="primary-button" data-log-sent>
+            Sí, enviado
+          </button>
+          <button type="button" class="secondary-button" data-log-not-sent>
+            No enviado
+          </button>
+          <small>WhatsApp no confirma el envío automáticamente.</small>
+        `;
+
+        actionsCell.appendChild(confirmation);
+
+        const updateMessageStatus = async (status, actionButton) => {
+          actionButton.disabled = true;
+          actionButton.textContent = 'Guardando...';
+
+          try {
+            const { error: updateError } = await supabase
+              .schema('lotorichi')
+              .from('message_logs')
+              .update({
+                status,
+                sent_at: status === 'sent'
+                  ? new Date().toISOString()
+                  : null
+              })
+              .eq('id', logId);
+
+            if (updateError) throw updateError;
+
+            confirmation.innerHTML = `
+              <p>${status === 'sent'
+                ? 'Mensaje marcado como enviado.'
+                : 'Mensaje marcado como no enviado.'}</p>
+            `;
+
+            toast(status === 'sent'
+              ? 'Envío registrado correctamente.'
+              : 'Se registró que el mensaje no fue enviado.');
+
+          } catch (error) {
+            console.error('Error al actualizar el mensaje:', error);
+            alert('No se pudo actualizar el estado del mensaje: ' + error.message);
+            actionButton.disabled = false;
+            actionButton.textContent = status === 'sent'
+              ? 'Sí, enviado'
+              : 'No enviado';
+          }
+        };
+
+        confirmation.querySelector('[data-log-sent]')
+          .addEventListener('click', event => {
+            updateMessageStatus('sent', event.currentTarget);
+          });
+
+        confirmation.querySelector('[data-log-not-sent]')
+          .addEventListener('click', event => {
+            updateMessageStatus('not_sent', event.currentTarget);
+          });
+
+        button.textContent = 'WhatsApp abierto';
+
+      } catch (error) {
+        console.error('Error al preparar el mensaje:', error);
+        whatsappWindow.close();
+
+        alert('No se pudo registrar el mensaje en Supabase: ' + error.message);
+
+        button.disabled = false;
+        button.textContent = 'WhatsApp';
+      }
+    });
   });
-});
 
   reservationsTable.querySelectorAll('[data-real-proof]').forEach(button => {
     button.addEventListener('click', async () => {
@@ -1204,6 +1323,45 @@ function escapeHtml(value) {
 
 const raffleModal = $('#raffle-modal');
 const raffleForm = $('#raffle-form');
+
+// ========================================
+// VISTA PREVIA DE IMAGEN DEL PREMIO
+// ========================================
+
+const raffleImageFileInput = $('#raffle-image-file');
+const raffleImagePreview = $('#raffle-image-preview');
+const raffleImagePreviewContainer = $('#raffle-image-preview-container');
+
+let raffleImagePreviewUrl = null;
+
+raffleImageFileInput.addEventListener('change', () => {
+  const file = raffleImageFileInput.files[0];
+
+  if (!file) return;
+
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+  if (!allowedTypes.includes(file.type)) {
+    alert('Formato no permitido. Selecciona JPG, PNG o WEBP.');
+    raffleImageFileInput.value = '';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert('La imagen no puede superar los 5 MB.');
+    raffleImageFileInput.value = '';
+    return;
+  }
+
+  if (raffleImagePreviewUrl) {
+    URL.revokeObjectURL(raffleImagePreviewUrl);
+  }
+
+  raffleImagePreviewUrl = URL.createObjectURL(file);
+  raffleImagePreview.src = raffleImagePreviewUrl;
+  raffleImagePreviewContainer.hidden = false;
+});
+
 const saveRaffleButton = $('#save-raffle-button');
 let editingRaffleIndex = null;
 let editingRaffleId = null;
@@ -1757,6 +1915,86 @@ if (!savedRaffleId) {
   throw new Error(
     'La rifa se procesó, pero no se recibió su identificador.'
   );
+}
+
+// ========================================
+// SUBIR IMAGEN DEL PREMIO A SUPABASE STORAGE
+// ========================================
+
+const imageFile = formData.get('raffle_image_file');
+
+if (imageFile instanceof File && imageFile.size > 0) {
+
+  // Obtener usuario autenticado
+  const { data: { user }, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error('No se pudo identificar al organizador.');
+  }
+
+  // Obtener ID del organizador
+  const { data: organizer, error: organizerError } =
+    await supabase
+      .schema('lotorichi')
+      .from('organizers')
+      .select('id')
+      .eq('user_id', user.id)
+      .single();
+
+  if (organizerError || !organizer) {
+    throw new Error('No se encontró el perfil del organizador.');
+  }
+
+  // Determinar extensión
+  const extension = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp'
+  }[imageFile.type];
+
+  if (!extension) {
+    throw new Error('El formato de imagen no está permitido.');
+  }
+
+  // Ruta de almacenamiento
+  const imagePath =
+    `${organizer.id}/${savedRaffleId}/flyer-${Date.now()}.${extension}`;
+
+  // Subir imagen
+  const { error: uploadError } = await supabase
+    .storage
+    .from('raffle-flyers')
+    .upload(imagePath, imageFile, {
+      contentType: imageFile.type,
+      cacheControl: '3600',
+      upsert: false
+    });
+
+  if (uploadError) {
+    throw uploadError;
+  }
+
+  // Obtener URL pública
+  const { data: publicUrlData } = supabase
+    .storage
+    .from('raffle-flyers')
+    .getPublicUrl(imagePath);
+
+  const uploadedImageUrl = publicUrlData.publicUrl;
+
+  // Actualizar URL de imagen en la rifa
+  const { error: imageUpdateError } = await supabase
+    .schema('lotorichi')
+    .rpc('update_organizer_raffle', {
+      p_raffle_id: savedRaffleId,
+      ...payload,
+      p_main_image_url: uploadedImageUrl
+    });
+
+  if (imageUpdateError) {
+    throw imageUpdateError;
+  }
 }
 
 await saveRafflePromotions(savedRaffleId, promotions);

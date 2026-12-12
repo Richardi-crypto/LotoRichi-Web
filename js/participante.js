@@ -2415,22 +2415,25 @@ promotionHint.innerHTML = `
     });
 
     // SELECCIONAR Y DESELECCIONAR NÚMEROS
-    numberGrid.onclick = event => {
-      const button = event.target.closest('[data-number]');
+numberGrid.onclick = event => {
+    const button = event.target.closest('[data-number]');
 
-      if (!button || button.disabled) return;
+    if (!button || button.disabled) return;
 
-      const number = button.dataset.number;
+    const number = button.dataset.number;
 
-      if (selectedNumbers.includes(number)) {
+    if (selectedNumbers.includes(number)) {
         selectedNumbers = selectedNumbers.filter(n => n !== number);
-      } else {
+    } else {
         selectedNumbers.push(number);
-      }
+    }
+
+    // ACTUALIZAR EL COLOR VISUAL DEL NÚMERO
+    button.classList.toggle('selected', selectedNumbers.includes(number));
 
     const quantity = selectedNumbers.length;
 
-  console.log('DIAGNÓSTICO DEL PRECIO:', {
+    console.log('DIAGNÓSTICO DEL PRECIO:', {
     cantidadSeleccionada: quantity,
     rifaActual: currentRaffle,
     precio: currentRaffle?.price,

@@ -124,27 +124,50 @@ function showRecoveryForm(authClient) {
   showMessage('Establece tu nueva contraseña.', 'success');
 }
 
-// Escuchar recuperación tanto para organizadores como para administradores
+
+// Detectar recuperación de contraseña e invitaciones de Supabase
 function listenForPasswordRecovery(authClient, role) {
   authClient.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY' && session) {
-      selectedRole = role;
+    const hashParams = new URLSearchParams(
+      window.location.hash.replace(/^#/, '')
+    );
 
-      roleList.classList.add('hidden');
-      authBox.classList.remove('hidden');
+    const searchParams = new URLSearchParams(
+      window.location.search
+    );
 
-      $('#selected-role-label').textContent =
-        `RECUPERACIÓN · ${roleNames[role].toUpperCase()}`;
+    const isInvitation =
+      hashParams.get('type') === 'invite' ||
+      searchParams.get('type') === 'invite';
 
-      identityInput.value = session.user.email || '';
+    const isPasswordRecovery = event === 'PASSWORD_RECOVERY';
 
-      showRecoveryForm(authClient);
+    const isInvitationSession =
+      isInvitation &&
+      !!session &&
+      (event === 'SIGNED_IN' || event === 'INITIAL_SESSION');
+
+    if (!session || (!isPasswordRecovery && !isInvitationSession)) {
+      return;
     }
+
+    selectedRole = role;
+
+    roleList.classList.add('hidden');
+    authBox.classList.remove('hidden');
+
+    $('#selected-role-label').textContent =
+      `${isInvitationSession ? 'ACTIVACIÓN' : 'RECUPERACIÓN'} · ${roleNames[role].toUpperCase()}`;
+
+    identityInput.value = session.user.email || '';
+
+    showRecoveryForm(authClient);
   });
 }
 
 listenForPasswordRecovery(supabaseOrganizer, 'organizer');
-listenForPasswordRecovery(supabase, 'platform_admin');  
+listenForPasswordRecovery(supabase, 'platform_admin');
+
 const roleNames = {
   platform_admin: 'Administrador',
   organizer: 'Organizador',
@@ -156,6 +179,83 @@ const roleRoutes = {
   organizer: './organizador.html',
   participant: './participante.html'
 };
+
+
+async function getValidAccess(authClient, expectedRole) {
+  const { data: { session }, error: sessionError } =
+    await authClient.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  const user = session?.user;
+  if (!user || user.is_anonymous) return false;
+
+  const { data: profile, error: profileError } = await authClient
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileError) throw profileError;
+  if (!profile) return false;
+
+  if (expectedRole === 'platform_admin') {
+    return profile.role === 'platform_admin';
+  }
+
+  if (
+    profile.role !== 'organizer' &&
+    profile.role !== 'platform_admin'
+  ) {
+    return false;
+  }
+
+  const { data: organizer, error: organizerError } =
+    await authClient
+      .from('organizers')
+      .select('id, account_status')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+  if (organizerError) throw organizerError;
+
+  return !!organizer && organizer.account_status === 'active';
+}
+
+async function updateRoleCards() {
+  try {
+    const [isAdmin, isOrganizer, participantResult] =
+      await Promise.all([
+        getValidAccess(supabase, 'platform_admin'),
+        getValidAccess(supabaseOrganizer, 'organizer'),
+        supabaseParticipant.auth.getSession()
+      ]);
+
+    const hasParticipantSession =
+      !!participantResult.data?.session?.user;
+
+      console.log('DIAGNÓSTICO LOTORICHI:', {
+        isAdmin,
+        isOrganizer,
+        hasParticipantSession
+      });
+
+    const showAll = isAdmin || (!isOrganizer && !hasParticipantSession);
+
+    roleList.querySelector('[data-role="platform_admin"]').hidden =
+      !showAll;
+
+    roleList.querySelector('[data-role="organizer"]').hidden =
+      !showAll && !isOrganizer;
+
+    roleList.querySelector('[data-role="participant"]').hidden =
+      !showAll && !isOrganizer && !hasParticipantSession;
+
+  } catch (error) {
+    console.error('Error detectando accesos:', error);
+  }
+}
+
 
 function showMessage(message, type = '') {
   feedback.textContent = message;
@@ -315,24 +415,23 @@ $('#forgot-password').addEventListener('click', async () => {
   recoveryButton.textContent = 'Enviando correo...';
 
   try {
-    const redirectTo = new URL(
-      './index.html',
-      window.location.href
-    ).toString();
+  const redirectTo =
+    'https://richardi-crypto.github.io/LotoRichi-Web/index.html';
 
-    const { error } = await authClient.auth.resetPasswordForEmail(
-      email,
-      { redirectTo }
-    );
+  const { error } = await authClient.auth.resetPasswordForEmail(
+    email,
+    { redirectTo }
+  );
 
-    if (error) throw error;
+  if (error) throw error;
 
-    showMessage(
-      'Si la cuenta existe, recibirás un correo con el enlace para restablecer tu contraseña. Revisa también Spam.',
-      'success'
-    );
+  showMessage(
+    'Si la cuenta existe, recibirás un correo con el enlace para restablecer tu contraseña. Revisa también Spam.',
+    'success'
+  );
 
   } catch (error) {
+
     console.error('Error al solicitar recuperación:', error);
 
     showMessage(
@@ -461,3 +560,5 @@ window.location.replace(roleRoutes[destinationRole]);
 
 
 testConnection();
+
+updateRoleCards();

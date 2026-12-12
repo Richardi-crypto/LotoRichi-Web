@@ -224,38 +224,29 @@ async function getValidAccess(authClient, expectedRole) {
 
 async function updateRoleCards() {
   try {
-    const [isAdmin, isOrganizer, participantResult] =
-      await Promise.all([
-        getValidAccess(supabase, 'platform_admin'),
-        getValidAccess(supabaseOrganizer, 'organizer'),
-        supabaseParticipant.auth.getSession()
-      ]);
+    const isOrganizer = await getValidAccess(
+      supabaseOrganizer,
+      'organizer'
+    );
 
-    const hasParticipantSession =
-      !!participantResult.data?.session?.user;
+    console.log('DIAGNÓSTICO LOTORICHI:', {
+      isOrganizer
+    });
 
-      console.log('DIAGNÓSTICO LOTORICHI:', {
-        isAdmin,
-        isOrganizer,
-        hasParticipantSession
-      });
-
-    const showAll = isAdmin || (!isOrganizer && !hasParticipantSession);
-
+    // Si hay una sesión válida de organizador,
+    // ocultamos el acceso de administrador.
     roleList.querySelector('[data-role="platform_admin"]').hidden =
-      !showAll;
+      isOrganizer;
 
-    roleList.querySelector('[data-role="organizer"]').hidden =
-      !showAll && !isOrganizer;
+    // El organizador y el participante permanecen visibles.
+    roleList.querySelector('[data-role="organizer"]').hidden = false;
 
-    roleList.querySelector('[data-role="participant"]').hidden =
-      !showAll && !isOrganizer && !hasParticipantSession;
+    roleList.querySelector('[data-role="participant"]').hidden = false;
 
   } catch (error) {
     console.error('Error detectando accesos:', error);
   }
 }
-
 
 function showMessage(message, type = '') {
   feedback.textContent = message;
@@ -562,3 +553,4 @@ window.location.replace(roleRoutes[destinationRole]);
 testConnection();
 
 updateRoleCards();
+

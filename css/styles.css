@@ -447,3 +447,7 @@ body {
         padding: 12px;
     }
 }
+
+[hidden] {
+  display: none !important;
+}

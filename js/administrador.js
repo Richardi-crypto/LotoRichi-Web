@@ -612,9 +612,58 @@ organizerForm.addEventListener('submit', async event => {
     return;
   }
 
+  
   if (!DEMO_MODE) {
+    const submitButton = organizerForm.querySelector('button[type="submit"]');
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Registrando...';
+
     $('#organizer-form-message').textContent =
-      'El registro real se habilitará al conectar la gestión con Supabase.';
+      'Registrando organizador en LOTORICHI...';
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'super-api',
+        {
+          body: {
+            name,
+            email,
+            authorized
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data?.success) {
+        throw new Error(
+          data?.error || 'No se pudo registrar el organizador.'
+        );
+      }
+
+      $('#organizer-form-message').textContent =
+        '¡Organizador registrado! Se ha enviado la invitación a su correo.';
+
+      organizerForm.reset();
+      editingOrganizerIndex = null;
+      $('#organizer-authorization').value = 1;
+
+      await loadAdminPanel();
+
+      setTimeout(closeOrganizerModal, 1800);
+
+    } catch (error) {
+      console.error('Error registrando organizador:', error);
+
+      $('#organizer-form-message').textContent =
+        'No se pudo registrar: ' + error.message;
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Registrar organizador';
+    }
+
     return;
   }
 

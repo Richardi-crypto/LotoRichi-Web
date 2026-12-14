@@ -300,30 +300,30 @@ $('#communication-raffle-select').addEventListener('change', () => {
 });
 
 
-// COMPARTIR RIFA POR WHATSAPP
 
+// COMPARTIR RIFA POR WHATSAPP
 $('#share-individual-whatsapp').addEventListener('click', async () => {
   const index = $('#communication-raffle-select').value;
   const raffle = communicationRaffles[Number(index)];
 
-  if (!raffle || raffle.status !== 'published' || !raffle.id) return;
+  if (!raffle || raffle.status !== 'published' || !raffle.id) {
+    toast('Selecciona una rifa publicada.');
+    return;
+  }
 
+  // Enlace directo a la rifa seleccionada
   const raffleUrl = getCommunicationRaffleUrl(raffle);
 
+  // Mensaje que recibirá el participante
   const message =
     `¡Participa en ${raffle.title} en LOTORICHI! 🍀\n\n` +
     `Revisa la información y elige tus números aquí:\n${raffleUrl}`;
 
-  // Abrir WhatsApp Web directamente desde el clic
-  const whatsappWindow = window.open('about:blank', '_blank');
-
-  if (!whatsappWindow) {
-    toast('Permite las ventanas emergentes para LotoRichi.');
-    return;
-  }
-
-  whatsappWindow.location.href =
-    `https://web.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+  // Abrir WhatsApp con el mensaje y el enlace preparados
+  const whatsappWindow = window.open(
+    `https://wa.me/?text=${encodeURIComponent(message)}`,
+    '_blank'
+  );
 
   if (!raffle.imageUrl) {
     toast('Esta rifa no tiene un flyer registrado.');
@@ -331,10 +331,11 @@ $('#share-individual-whatsapp').addEventListener('click', async () => {
   }
 
   try {
+    // Recuperar el flyer
     const response = await fetch(raffle.imageUrl);
 
     if (!response.ok) {
-      throw new Error('No se pudo descargar el flyer.');
+      throw new Error('No se pudo recuperar el flyer.');
     }
 
     const blob = await response.blob();
@@ -342,6 +343,7 @@ $('#share-individual-whatsapp').addEventListener('click', async () => {
     const extension = blob.type.includes('png') ? 'png' :
       blob.type.includes('webp') ? 'webp' : 'jpg';
 
+    // Descargar el flyer en el dispositivo
     const downloadUrl = URL.createObjectURL(blob);
     const downloadLink = document.createElement('a');
 
@@ -352,12 +354,18 @@ $('#share-individual-whatsapp').addEventListener('click', async () => {
     downloadLink.click();
     downloadLink.remove();
 
-    setTimeout(() => URL.revokeObjectURL(downloadUrl), 5000);
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 10000);
 
-    toast('Flyer descargado. Adjunta la imagen en WhatsApp.');
+    toast(
+      'Flyer descargado. Adjunta la imagen en WhatsApp y envía el mensaje.'
+    );
+
   } catch (error) {
     console.error('Error al descargar el flyer:', error);
-    toast('No se pudo descargar el flyer.');
+
+    toast(
+      'WhatsApp tiene el mensaje preparado, pero no se pudo descargar el flyer.'
+    );
   }
 });
 

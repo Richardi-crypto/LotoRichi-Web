@@ -134,11 +134,21 @@
 </section>
 <!-- FIN PERFIL DEL PARTICIPANTE -->
 
-    <div class="participant-summary-toggle">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin: 16px 0; gap: 12px; flex-wrap: wrap;">
+
   <button type="button" id="toggle-summary-button">
     Ver mi resumen
   </button>
-</div>
+
+ <a
+  id="back-to-raffles"
+  class="primary-button hidden"
+  href="./participante.html"
+  style="text-decoration: none; width: auto; display: inline-flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; padding: 8px 12px; font-size: 12px;">
+  VER CATÁLOGO DE RIFAS
+</a>
+
+</div>>
 
 <section class="metrics-grid hidden" id="participant-summary">
   <article class="metric-card">
@@ -175,13 +185,14 @@
 </section>
     
 <section class="content-card available-raffles-card">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">OPORTUNIDADES</p>
-      <h2>Rifas disponibles</h2>
-      <p class="muted">Descubre las rifas abiertas y participa.</p>
-    </div>
+  
+<div class="section-heading">
+  <div>
+    <p class="eyebrow">OPORTUNIDADES</p>
+    <h2>Rifas disponibles</h2>
+    <p class="muted">Descubre las rifas abiertas y participa.</p>
   </div>
+</div>
 
   <div id="available-raffles-list">
     <p class="muted">Buscando rifas disponibles...</p>

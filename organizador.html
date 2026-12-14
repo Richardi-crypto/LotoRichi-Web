@@ -16,14 +16,19 @@
     <aside class="sidebar">
       <a class="brand" href="./organizador.html"><span class="brand-dot"></span> LOTO<span>RICHI</span></a>
       <div class="side-caption">ESPACIO DE TRABAJO</div>
-      <nav class="navigation">
-        <a class="nav-item active" href="./organizador.html"><span>▦</span> Resumen</a>
-        <button class="nav-item" data-soon="Mis rifas"><span>◈</span> Mis rifas</button>
-        <button class="nav-item" data-soon="Participantes"><span>◎</span> Participantes</button>
-        <button class="nav-item" data-soon="Reservas y pagos"><span>◇</span> Reservas y pagos</button>
-        <button class="nav-item" data-soon="Estadísticas"><span>▤</span> Estadísticas</button>
-        <button class="nav-item" data-soon="Configuración"><span>⚙</span> Configuración</button>
-      </nav>
+      
+    <nav class="navigation">
+      <a class="nav-item active" href="./organizador.html"><span>▦</span> Resumen</a>
+      <button class="nav-item" data-soon="Mis rifas"><span>◈</span> Mis rifas</button>
+      <button class="nav-item" data-soon="Participantes"><span>◎</span> Participantes</button>
+      <button class="nav-item" data-soon="Reservas y pagos"><span>◇</span> Reservas y pagos</button>
+      <button class="nav-item" data-soon="Estadísticas"><span>▤</span> Estadísticas</button>
+      <button class="nav-item" data-soon="Configuración"><span>⚙</span> Configuración</button>
+      <button class="nav-item" data-soon="Comunicación">
+        <span>✉</span> Comunicación
+      </button>
+    </nav>
+
       <div class="sidebar-bottom">
         <div class="account-mini"><span class="avatar">O</span><div><strong id="side-name">Organizador</strong><small>Cuenta organizadora</small></div></div>
         <button id="logout-button" class="logout-button">↪ Cerrar sesión</button>
@@ -184,6 +189,109 @@
   </div>
 </section>
 
+<!-- SECCIÓN COMUNICACIÓN -->
+<section class="content-card hidden" id="communication-section">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">DIFUSIÓN</p>
+      <h2>Comunicación</h2>
+      <p class="muted">
+        Administra tus flyers y comparte tus rifas con tus participantes.
+      </p>
+    </div>
+  </div>
+
+
+<div class="content-card">
+  <h3>Flyer general</h3>
+
+  <p class="muted">
+    Imagen independiente para promocionar LOTORICHI y tus rifas en general.
+  </p>
+
+  <label class="field">
+    Cargar flyer general
+    <input
+      type="file"
+      id="general-flyer-file"
+      accept="image/jpeg,image/png,image/webp">
+  </label>
+
+  <img
+    id="general-flyer-preview"
+    class="hidden"
+    alt="Vista previa del flyer general"
+    style="max-width:100%;max-height:300px;object-fit:contain;">
+
+  <p id="general-flyer-message" class="muted">
+    Selecciona una imagen para tu flyer general.
+  </p>
+
+  <button
+    type="button"
+    class="primary-button"
+    id="save-general-flyer">
+    Guardar flyer general
+  </button>
+</div>
+
+  <div class="content-card">
+  <h3>Flyer de difusión</h3>
+
+  <p class="muted">
+  Selecciona una rifa para consultar su imagen y compartirla con tus participantes.
+  </p>
+
+  <label class="field">
+    Seleccionar rifa
+    <select id="communication-raffle-select">
+      <option value="">Selecciona una rifa</option>
+    </select>
+  </label>
+
+  <img
+    id="individual-flyer-preview"
+    class="hidden"
+    alt="Flyer de la rifa seleccionada"
+    style="max-width:100%;max-height:300px;object-fit:contain;"
+  >
+    <div id="individual-flyer-link-container" class="hidden">
+    <p><strong>Enlace directo para participar:</strong></p>
+    <a
+      id="individual-flyer-link"
+      href="#"
+      target="_blank"
+      rel="noopener">
+      Participa aquí
+    </a>
+  </div>  
+
+  <p id="individual-flyer-message" class="muted">
+    Selecciona una rifa para consultar su imagen.
+  </p>
+
+  <div class="modal-actions">
+    <button
+      type="button"
+      class="primary-button"
+      id="share-individual-whatsapp"
+      disabled>
+      Compartir por WhatsApp
+    </button>
+
+    <button
+      type="button"
+      class="secondary-button"
+      id="copy-individual-link"
+      disabled>
+      Copiar enlace de la rifa
+    </button>
+  </div>
+</div>
+</section>
+<!-- FIN SECCIÓN COMUNICACIÓN -->
+
 <!-- CONFIGURACIÓN DE MEDIOS DE PAGO -->
 <section class="content-card hidden" id="payment-settings-section">
 
@@ -315,8 +423,15 @@
           <label class="field hidden" id="custom-quantity-field">Cantidad personalizada<input name="custom_quantity" type="number" min="1" max="100000" step="1" placeholder="Ej. 250"></label>
           <label class="field">Precio por número (S/)<input name="ticket_price" type="number" min="0.01" max="1000000" step="0.01" placeholder="Ej. 10.00" required></label>
           <label class="field">Fecha y hora del sorteo<input name="draw_at" type="datetime-local" required></label>
-          <label class="field">Tiempo de reserva<select name="reservation_minutes" required><option value="15">15 minutos</option><option value="30" selected>30 minutos</option><option value="45">45 minutos</option><option value="60">60 minutos</option><option value="120">120 minutos</option></select></label>
-          <label class="field field-wide">
+          <label class="field">
+          Tiempo de reserva
+          <select name="reservation_minutes" required>
+            <option value="15">15 minutos</option>
+            <option value="30">30 minutos</option>
+            <option value="60">60 minutos</option>
+          </select>
+        </label>
+        <label class="field field-wide">
     Imagen del premio <span class="optional">(opcional)</span>
 
     <input

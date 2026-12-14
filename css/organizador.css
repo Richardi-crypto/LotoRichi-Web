@@ -250,3 +250,33 @@ button{font:inherit}.app-shell{min-height:100vh}.sidebar{position:fixed;inset:0 
     }
 }
 
+.whatsapp-reminder-button {
+  background: #25D366;
+  color: #ffffff;
+  border: 1px solid #25D366;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.whatsapp-reminder-button:hover {
+  background: #1ebe5d;
+  border-color: #1ebe5d;
+}
+
+.whatsapp-reminder-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.whatsapp-reminder-button.sent,
+.whatsapp-reminder-button.sent:hover {
+  background: #343a40;
+  border-color: #343a40;
+  color: #ffffff;
+  opacity: 1;
+  cursor: not-allowed;
+}

@@ -299,7 +299,7 @@ roleList.addEventListener('click', async (event) => {
       const existingUser = sessionData.session?.user;
 
       if (existingUser?.is_anonymous) {
-        window.location.replace('./participante.html');
+        window.location.replace('./participante.html' + window.location.search);
         return;
       }
 
@@ -323,7 +323,7 @@ roleList.addEventListener('click', async (event) => {
       sessionStorage.removeItem('lotorichi_demo_identity');
 
       showMessage('Acceso creado correctamente.', 'success');
-      window.location.replace('./participante.html');
+      window.location.replace('./participante.html' + window.location.search);
 
     } catch (error) {
       console.error('Error en acceso anónimo:', error);

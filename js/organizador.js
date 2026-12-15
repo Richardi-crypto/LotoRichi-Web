@@ -12,6 +12,180 @@ const toast = (message) => {
   window.setTimeout(() => element.classList.remove('show'), 2800);
 };
 
+// ==============================
+// VENTANA DE ADMINISTRACIÓN DEL CHOCOLATEO
+// ==============================
+
+let selectedChocolateoRaffleId = null;
+
+function openChocolateoModal(raffleId, raffleTitle) {
+  selectedChocolateoRaffleId = raffleId;
+
+  $('#chocolateo-raffle-title').textContent = raffleTitle;
+
+  const modal = $('#chocolateo-modal');
+  modal.classList.remove('hidden');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeChocolateoModal() {
+  const modal = $('#chocolateo-modal');
+  modal.classList.add('hidden');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+$('#close-chocolateo-modal').addEventListener('click', closeChocolateoModal);
+$('#finish-chocolateo-config').addEventListener('click', closeChocolateoModal);
+
+$('#chocolateo-modal').addEventListener('click', (event) => {
+  if (event.target.id === 'chocolateo-modal') {
+    closeChocolateoModal();
+  }
+});
+
+// ==============================
+// CÁLCULO DE TIEMPOS DEL CHOCOLATEO
+// ==============================
+
+function updateChocolateoDurationSummary() {
+  const duration = Number($('#chocolateo-duration').value);
+
+  const prizeList = $('#chocolateo-prize-list');
+
+  const prizeCount = prizeList.querySelectorAll('[data-prize-item]').length;
+
+  const summary = $('#chocolateo-duration-summary');
+
+  if (prizeCount === 0) {
+    summary.textContent =
+      'Registra los premios para calcular el tiempo de cada extracción.';
+    return;
+  }
+
+  const secondsPerPrize = duration / prizeCount;
+
+  summary.textContent =
+    `Premios registrados: ${prizeCount}. ` +
+    `Duración total: ${duration} segundos. ` +
+    `Tiempo asignado por extracción: ${secondsPerPrize.toFixed(1)} segundos.`;
+}
+
+// Actualizar cuando cambie la duración
+$('#chocolateo-duration').addEventListener('change', () => {
+  updateChocolateoDurationSummary();
+});
+
+
+// ========================================
+// CARGAR Y MOSTRAR PREMIOS DEL CHOCOLATEO
+// ========================================
+
+let chocolateoPrizes = [];
+let editingChocolateoPrizeId = null;
+
+async function loadChocolateoPrizes() {
+  if (!selectedChocolateoRaffleId) return;
+
+  const list = $('#chocolateo-prize-list');
+
+  list.innerHTML = '<p class="muted">Cargando premios...</p>';
+
+  try {
+    const { data, error } = await supabase
+      .schema('lotorichi')
+      .from('prizes')
+      .select('id, raffle_id, prize_order, name, description')
+      .eq('raffle_id', selectedChocolateoRaffleId)
+      .order('prize_order', { ascending: true });
+
+    if (error) throw error;
+
+    chocolateoPrizes = data || [];
+
+    renderChocolateoPrizes();
+
+  } catch (error) {
+    console.error('Error al cargar premios:', error);
+
+    list.innerHTML =
+      '<p class="muted">No se pudieron cargar los premios.</p>';
+
+    toast('Error al consultar los premios: ' + error.message);
+  }
+}
+
+function renderChocolateoPrizes() {
+  const list = $('#chocolateo-prize-list');
+
+  if (chocolateoPrizes.length === 0) {
+    list.innerHTML =
+      '<p class="muted">Todavía no hay premios registrados.</p>';
+
+    updateChocolateoDurationSummary();
+    return;
+  }
+
+  list.innerHTML = chocolateoPrizes.map((prize, index) => `
+    <div class="content-card" data-prize-item="${prize.id}">
+      <strong>
+        ${index + 1}. ${escapeHtml(prize.name)}
+      </strong>
+
+      <p class="muted">
+        ${escapeHtml(prize.description || 'Sin descripción')}
+      </p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          data-edit-chocolateo-prize="${prize.id}">
+          Editar
+        </button>
+
+        <button
+          type="button"
+          class="secondary-button"
+          data-delete-chocolateo-prize="${prize.id}">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  updateChocolateoDurationSummary();
+
+  list.querySelectorAll('[data-edit-chocolateo-prize]').forEach(button => {
+    button.addEventListener('click', () => {
+      const prize = chocolateoPrizes.find(
+        item => item.id === button.dataset.editChocolateoPrize
+      );
+
+      if (!prize) return;
+
+      editingChocolateoPrizeId = prize.id;
+
+      $('#chocolateo-prize-name').value = prize.name;
+      $('#chocolateo-prize-description').value =
+        prize.description || '';
+
+      $('#chocolateo-form-title').textContent = 'Editar premio';
+      $('#save-chocolateo-prize').textContent = 'Guardar cambios';
+      $('#cancel-edit-prize').classList.remove('hidden');
+    });
+  });
+
+  list.querySelectorAll('[data-delete-chocolateo-prize]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const prizeId = button.dataset.deleteChocolateoPrize;
+
+      if (!confirm('¿Deseas eliminar este premio?')) return;
+
+      toast('La eliminación se conectará en el siguiente paso.');
+    });
+  });
+}
+
 const statusLabels = {
   draft: 'Borrador',
   published: 'Publicada',
@@ -445,10 +619,17 @@ function renderDemoRaffles() {
       
       <td>
         <button
-            type="button"
-            class="secondary-button"
-            data-edit-raffle="${index}">
-            Editar
+          type="button"
+          class="primary-button"
+          data-chocolateo="${raffle.id}">
+          Chocolateo
+        </button>
+
+        <button
+          type="button"
+          class="secondary-button"
+          data-edit-raffle="${index}">
+          Editar
         </button>
 
         <button
@@ -476,6 +657,14 @@ function renderDemoRaffles() {
     });
   });
 
+    // BOTÓN CHOCOLATEO
+table.querySelectorAll('[data-chocolateo]').forEach(button => {
+  button.addEventListener('click', () => {
+    const raffleId = button.dataset.chocolateo;
+    toast('Preparando chocolateo para esta rifa...');
+    console.log('RIFA SELECCIONADA PARA CHOCOLATEO:', raffleId);
+  });
+});
   
   // BOTÓN PUBLICAR
   table.querySelectorAll('[data-publish-raffle]').forEach(button => {
@@ -1194,13 +1383,20 @@ body.innerHTML = raffles.map(raffle => {
     <td>${money(raffle.ticket_price)}</td>
     <td>${date(raffle.draw_at)}</td>
     <td><span class="status-tag ${raffle.status}">${status}</span></td>
-        <td>
-      <button
-        type="button"
-        class="secondary-button"
-        data-edit-real="${raffle.id}">
-        Editar
-      </button>
+       <td>
+  <button
+    type="button"
+    class="primary-button"
+    data-chocolateo-real="${raffle.id}">
+    Chocolateo
+  </button>
+
+  <button
+    type="button"
+    class="secondary-button"
+    data-edit-real="${raffle.id}">
+    Editar
+  </button>
 
       ${raffle.status === 'draft' ? `
         <button
@@ -1220,6 +1416,19 @@ body.querySelectorAll('[data-edit-real]').forEach(button => {
     const raffleId = button.dataset.editReal;
 
     await openRealRaffleModal(raffleId);
+  });
+});
+
+// BOTÓN CHOCOLATEO REAL
+body.querySelectorAll('[data-chocolateo-real]').forEach(button => {
+  button.addEventListener('click', () => {
+    const raffleId = button.dataset.chocolateoReal;
+
+    const raffleTitle =
+      button.closest('tr').querySelector('td strong').textContent;
+
+    openChocolateoModal(raffleId, raffleTitle);
+    updateChocolateoDurationSummary();
   });
 });
 

@@ -2254,11 +2254,14 @@ if (
 
       const raffleId = new URLSearchParams(window.location.search).get('rifa');
 
+      const organizerIdFromUrl = new URLSearchParams(window.location.search).get('organizador');
+
       const backToRafflesButton = $('#back-to-raffles');
 
-      if (backToRafflesButton && raffleId) {
-        backToRafflesButton.classList.remove('hidden');
-      }
+        if (backToRafflesButton && raffleId) {
+          backToRafflesButton.href = `./participante.html?rifa=${encodeURIComponent(raffleId)}`;
+          backToRafflesButton.classList.remove('hidden');
+        }
 
       
 let raffleQuery = supabase
@@ -2281,7 +2284,28 @@ let raffleQuery = supabase
   .eq('status', 'published');
 
 if (raffleId) {
+  const { data: sharedRaffle, error: sharedRaffleError } = await supabase
+    .schema('lotorichi')
+    .from('raffles')
+    .select('organizer_id')
+    .eq('id', raffleId)
+    .maybeSingle();
+
+  if (sharedRaffleError || !sharedRaffle) {
+    console.error('Error al identificar al organizador:', sharedRaffleError);
+    availableRaffles.innerHTML = '<p>No se pudo identificar al organizador.</p>';
+    return;
+  }
+
+  if (backToRafflesButton) {
+    backToRafflesButton.href =
+      `./participante.html?organizador=${encodeURIComponent(sharedRaffle.organizer_id)}`;
+  }
+
   raffleQuery = raffleQuery.eq('id', raffleId);
+
+} else if (organizerIdFromUrl) {
+  raffleQuery = raffleQuery.eq('organizer_id', organizerIdFromUrl);
 }
 
 const { data: raffles, error: rafflesError } =

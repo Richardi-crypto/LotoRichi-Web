@@ -505,6 +505,131 @@
       </form>
     </section>
   </div>
+
+<!-- ============================== -->
+<!-- ADMINISTRACIÓN DEL CHOCOLATEO -->
+<!-- ============================== -->
+
+<div class="modal-backdrop hidden" id="chocolateo-modal" aria-hidden="true">
+  <section class="raffle-modal" role="dialog" aria-modal="true" aria-labelledby="chocolateo-modal-title">
+
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">LOTO RICHI</p>
+        <h2 id="chocolateo-modal-title">Administrar chocolateo</h2>
+        <p class="muted" id="chocolateo-raffle-title"></p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        id="close-chocolateo-modal"
+        aria-label="Cerrar">
+        ×
+      </button>
+    </div>
+
+    <!-- LISTA DE PREMIOS -->
+    <div class="content-card">
+      <h3>Premios del chocolateo</h3>
+      <p class="muted">
+        Registra y organiza los premios que se entregarán durante el sorteo.
+        La cantidad de premios registrados determinará cuántos ganadores habrá.
+      </p>
+
+      <div id="chocolateo-prize-list">
+        <p class="muted">Todavía no hay premios registrados.</p>
+      </div>
+    </div>
+
+    
+<!-- CONFIGURACIÓN DE DURACIÓN DEL CHOCOLATEO -->
+<div class="content-card">
+  <h3>Configuración del sorteo</h3>
+
+  <p class="muted">
+    Define cuánto tiempo durará el chocolateo completo.
+    El sistema distribuirá el tiempo entre los premios registrados.
+  </p>
+
+  <label class="field">
+    Duración total del chocolateo
+
+    <select id="chocolateo-duration">
+      <option value="30">30 segundos</option>
+      <option value="60" selected>60 segundos</option>
+      <option value="90">90 segundos</option>
+      <option value="120">120 segundos</option>
+      <option value="180">3 minutos</option>
+      <option value="300">5 minutos</option>
+    </select>
+  </label>
+
+  <div class="form-note" id="chocolateo-duration-summary">
+    Registra los premios para calcular el tiempo de cada extracción.
+  </div>
+</div>
+<!-- FIN CONFIGURACIÓN DE DURACIÓN -->
+
+    <!-- FORMULARIO PARA AGREGAR O EDITAR PREMIOS -->
+    <form id="chocolateo-prize-form">
+      <div class="content-card">
+
+        <h3 id="chocolateo-form-title">Agregar premio</h3>
+
+        <label class="field">
+          Nombre del premio
+          <input
+            type="text"
+            id="chocolateo-prize-name"
+            maxlength="150"
+            placeholder="Ej. Televisor Smart TV"
+            required>
+        </label>
+
+        <label class="field">
+          Descripción
+          <textarea
+            id="chocolateo-prize-description"
+            rows="2"
+            maxlength="500"
+            placeholder="Detalles del premio (opcional)"></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button
+            type="submit"
+            class="primary-button"
+            id="save-chocolateo-prize">
+            Agregar premio
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button hidden"
+            id="cancel-edit-prize">
+            Cancelar edición
+          </button>
+        </div>
+
+      </div>
+    </form>
+
+    <!-- ACCIONES -->
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="secondary-button"
+        id="finish-chocolateo-config">
+        Cerrar
+      </button>
+    </div>
+
+  </section>
+</div>
+
+<!-- FIN DE ADMINISTRACIÓN DEL CHOCOLATEO -->
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

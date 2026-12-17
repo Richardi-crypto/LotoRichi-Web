@@ -68,7 +68,7 @@ const [
   { data: raffles, error: rafflesError },
   { data: profiles, error: profilesError }
 ] = await Promise.all([
-  
+
     supabase.from('organizers').select('id, display_name, account_status'),
     supabase.from('raffles').select('id'),
     supabase.from('profiles').select('id')
@@ -87,9 +87,10 @@ const [
 
   if (ids.length) {
     const { data, error } = await supabase
-      .from('organizer_authorizations')
-      .select('organizer_id, authorized_raffles, used_raffles')
-      .in('organizer_id', ids);
+        .schema('lotorichi')
+        .from('organizer_authorizations')
+        .select('organizer_id, authorized_raffles, used_raffles')
+        .in('organizer_id', ids);
 
     if (error) throw error;
     authRows = data || [];
@@ -539,6 +540,7 @@ $('#refresh-package-purchases')?.addEventListener('click', () => {
 // COMPRAS DE PAQUETES - ADMINISTRADOR
 // ========================================
 
+
 async function loadPackagePurchases() {
   const table = $('#package-purchases-table');
   const message = $('#package-purchases-message');
@@ -552,6 +554,7 @@ async function loadPackagePurchases() {
 
   try {
     const { data: purchases, error } = await supabase
+      .schema('lotorichi')
       .from('package_purchases')
       .select(`
         id,
@@ -600,9 +603,60 @@ async function loadPackagePurchases() {
         <td>${escapeHtml(item.payment_reference || '—')}</td>
         <td>${item.receipt_url ? 'Adjunto' : 'Sin comprobante'}</td>
         <td>${new Date(item.created_at).toLocaleDateString('es-PE')}</td>
-        <td>${escapeHtml(item.status)}</td>
+        <td>
+          ${
+            item.status === 'pending'
+              ? `
+                <button
+                  type="button"
+                  class="primary-button"
+                  data-approve-package-purchase="${item.id}">
+                  Aprobar
+                </button>
+              `
+              : escapeHtml(item.status)
+          }
+        </td>
       </tr>
     `).join('');
+
+    table.querySelectorAll('[data-approve-package-purchase]')
+      .forEach(button => {
+        button.addEventListener('click', async () => {
+          const purchaseId =
+            button.dataset.approvePackagePurchase;
+
+          if (!confirm('¿Confirmas la aprobación de esta compra?')) {
+            return;
+          }
+
+          button.disabled = true;
+          button.textContent = 'Procesando...';
+
+          try {
+            const { error } = await supabase
+              .schema('lotorichi')
+              .rpc('approve_package_purchase', {
+                p_purchase_id: purchaseId
+              });
+
+            if (error) throw error;
+
+            alert('Compra aprobada y autorizaciones acreditadas.');
+
+            await loadPackagePurchases();
+            await loadAdminPanel();
+
+          } catch (error) {
+            console.error('Error aprobando compra:', error);
+
+            alert('No se pudo aprobar la compra: ' + error.message);
+
+            button.disabled = false;
+            button.textContent = 'Aprobar';
+          }
+        });
+      });
 
   } catch (error) {
     console.error('Error cargando compras de paquetes:', error);
@@ -613,6 +667,7 @@ async function loadPackagePurchases() {
     message.textContent = error.message;
   }
 }
+
 
 // ==============================
 // VENTANA NUEVO ORGANIZADOR

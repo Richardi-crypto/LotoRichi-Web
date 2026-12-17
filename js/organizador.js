@@ -1421,13 +1421,21 @@ body.querySelectorAll('[data-edit-real]').forEach(button => {
 
 // BOTÓN CHOCOLATEO REAL
 body.querySelectorAll('[data-chocolateo-real]').forEach(button => {
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
     const raffleId = button.dataset.chocolateoReal;
 
     const raffleTitle =
       button.closest('tr').querySelector('td strong').textContent;
 
     openChocolateoModal(raffleId, raffleTitle);
+
+    editingChocolateoPrizeId = null;
+    $('#chocolateo-prize-form').reset();
+    $('#chocolateo-form-title').textContent = 'Agregar premio';
+    $('#save-chocolateo-prize').textContent = 'Agregar premio';
+    $('#cancel-edit-prize').classList.add('hidden');
+
+    await loadChocolateoPrizes();
     updateChocolateoDurationSummary();
   });
 });
@@ -1525,7 +1533,7 @@ if (reservationError) {
 
   reservationsTable.innerHTML = `
     <tr>
-      <td colspan="11">
+      <td colspan="14">
         Error al consultar reservas: ${escapeHtml(reservationError.message)}
       </td>
     </tr>
@@ -1533,7 +1541,7 @@ if (reservationError) {
 } else if (!reservationRows || reservationRows.length === 0) {
   reservationsTable.innerHTML = `
     <tr>
-      <td colspan="11" class="empty-cell">
+      <td colspan="14" class="empty-cell">
         Todavía no hay reservas para tus rifas.
       </td>
     </tr>
@@ -1626,69 +1634,89 @@ const numbers = (reservation.reservation_numbers || [])
             ? `<button type="button" data-real-proof="${escapeHtml(payment.receipt_url)}">Ver comprobante</button>`
             : 'Sin comprobante'}
         </td>
-        <td>${escapeHtml(reservation.status)}</td>
-        <td>
-            
-${
-  reservation.status === 'pending' && participant.phone
-    ? `
-      <button
-        type="button"
-        class="${reservationConfirmationAlreadySent ? 'whatsapp-reminder-button sent' : 'primary-button'}"
-        data-real-reminder="${escapeHtml(reservation.id)}"
-        data-message-type="reservation_confirmation"
-        ${reservationConfirmationAlreadySent ? 'disabled' : ''}
-      >
-        Confirmar reserva
-      </button>
-    `
-    : ''
-}
+                <!-- ESTADO -->
+        <td>${escapeHtml(reservation.status || '—')}</td>
+        
+        <!-- CONFIRMAR RESERVA -->
+        <td class="reservation-action-cell">
+          ${
+            participant.phone
+              ? `
+                <button
+                  type="button"
+                  class="primary-button reservation-action-button ${reservationConfirmationAlreadySent ? 'sent' : ''}"
+                  data-real-reminder="${escapeHtml(reservation.id)}"
+                  data-message-type="reservation_confirmation"
+                  ${reservationConfirmationAlreadySent ? 'disabled' : ''}>
+                  Confirmar reserva
+                </button>
+              `
+              : ''
+          }
+        </td>
 
-      ${
-        reminderAlreadySent
-          ? `
-            <button
-              type="button"
-              class="whatsapp-reminder-button sent"
-              disabled>
-              Mensaje enviado
-            </button>
-          `
-          : showExpiryReminder
-            ? `
-              <button
-                type="button"
-                class="whatsapp-reminder-button"
-                data-real-reminder="${escapeHtml(reservation.id)}"
-                data-message-type="payment_reminder">
-                Recordatorio de vencimiento
-              </button>
-            `
-            : ''
-      }
-   
-    ${
-      payment.id &&
-      reservation.status === 'pending' &&
-      ['pending', 'submitted'].includes(payment.status)
-        ? `
-          <button
-            type="button"
-            class="primary-button"
-            data-real-confirm="${payment.id}">
-            Confirmar pago
-          </button>
+        <!-- RESERVA POR VENCER -->
+        <td class="reservation-action-cell">
+          ${
+            reminderAlreadySent
+              ? `
+                <button
+                  type="button"
+                  class="whatsapp-reminder-button reservation-action-button sent"
+                  disabled>
+                  RESERVA POR VENCER
+                </button>
+              `
+              : showExpiryReminder
+                ? `
+                  <button
+                    type="button"
+                    class="whatsapp-reminder-button reservation-action-button"
+                    data-real-reminder="${escapeHtml(reservation.id)}"
+                    data-message-type="payment_reminder">
+                    Recordatorio de vencimiento
+                  </button>
+                `
+                : ''
+          }
+        </td>
 
-          <button
-            type="button"
-            class="secondary-button"
-            data-real-reject="${payment.id}">
-            Rechazar pago
-          </button>
-        `
-        : escapeHtml(payment.status || '—')
-    }
+        <!-- CONFIRMAR PAGO -->
+        <td class="reservation-action-cell">
+          ${
+            payment.id &&
+            ['pending', 'submitted', 'confirmed'].includes(payment.status)
+              ? `
+                <button
+                  type="button"
+                  class="primary-button reservation-action-button"
+                  data-real-confirm="${payment.id}"
+                  ${payment.status === 'confirmed' ? 'disabled' : ''}>
+                  Confirmar pago
+                </button>
+              `
+              : ''
+          }
+        </td>
+
+        <!-- RECHAZAR PAGO -->
+        <td class="reservation-action-cell">
+          ${
+            payment.id &&
+            ['pending', 'submitted', 'rejected'].includes(payment.status)
+              ? `
+                <button
+                  type="button"
+                  class="primary-button reservation-action-button"
+                  data-real-reject="${payment.id}"
+                  ${payment.status === 'rejected' ? 'disabled' : ''}>
+                  Rechazar pago
+                </button>
+              `
+              : ''
+          }
+        </td>
+
       </tr>
     `;
   }).join('');
@@ -1868,7 +1896,9 @@ Completa tu pago antes del vencimiento para confirmar tu participación en LOTOR
           if (['payment_reminder', 'reservation_confirmation'].includes(messageType)) {
           button.disabled = true;
           button.classList.add('sent');
-          button.textContent = 'Mensaje enviado';
+          button.textContent = messageType === 'payment_reminder'
+          ? 'RESERVA POR VENCER'
+          : 'Confirmar reserva';
         } else {
         // Mostrar controles para confirmar el resultado al regresar.
         const actionsCell = button.closest('tr')?.lastElementChild;
@@ -2021,7 +2051,7 @@ async function reviewRealPayment(paymentId, decision, button) {
   // Abrir una ventana de procesamiento durante el clic.
 let whatsappWindow = null;
 
-if (decision === 'confirmed' && phone.length >= 11) {
+if (['confirmed', 'rejected'].includes(decision) && phone.length >= 11) {
   whatsappWindow = window.open('', '_blank');
 
   if (whatsappWindow) {
@@ -2046,7 +2076,7 @@ if (decision === 'confirmed' && phone.length >= 11) {
         </style>
       </head>
       <body>
-        <p>LOTORICHI<br><br>Procesando confirmación del pago...</p>
+        <p>LOTORICHI<br><br>Procesando revisión del pago...</p>
       </body>
       </html>
     `);
@@ -2071,7 +2101,7 @@ if (decision === 'confirmed' && phone.length >= 11) {
     if (error) throw error;
     if (!data?.ok) throw new Error('No se pudo completar la revisión.');
 
-    if (decision === 'confirmed') {
+        if (['confirmed', 'rejected'].includes(decision)) {
       if (reservation && participant.phone && phone.length >= 11) {
         const numbers = (reservation.reservation_numbers || [])
           .map(item => {
@@ -2086,7 +2116,8 @@ if (decision === 'confirmed' && phone.length >= 11) {
           payment.amount ?? reservation.total_amount ?? 0
         ).toFixed(2);
 
-        const message = `¡Hola ${participant.first_name || 'Hola'}! 🎉
+        const message = decision === 'confirmed'
+          ? `¡Hola ${participant.first_name || 'Hola'}! 🎉
 
 *¡Tu pago ha sido confirmado correctamente en LOTORICHI!*
 
@@ -2096,12 +2127,24 @@ if (decision === 'confirmed' && phone.length >= 11) {
 
 ¡Ya estás participando oficialmente! 🍀
 
-Gracias por confiar en LOTORICHI. ¡Mucha suerte!`;
+Gracias por confiar en LOTORICHI. ¡Mucha suerte!`
+          : `¡Hola ${participant.first_name || 'Hola'}! 👋
+
+Te escribimos de LOTORICHI para informarte que el comprobante de pago de tu reserva fue rechazado.
+
+🎟️ Rifa: ${raffle.title || ''}
+🔢 Números reservados: ${numbers}
+💰 Importe: S/ ${amount}
+
+Por favor, revisa los datos de tu pago y vuelve a enviar tu comprobante desde el enlace de tu rifa.
+
+Tu reserva continuará pendiente mientras esté vigente el plazo.
+
+Gracias por tu comprensión. 🍀`;
 
         const whatsappUrl =
           `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 
-        // Registrar el mensaje preparado sin impedir la confirmación del pago.
         const { error: logError } = await supabase
           .schema('lotorichi')
           .from('message_logs')
@@ -2111,12 +2154,13 @@ Gracias por confiar en LOTORICHI. ¡Mucha suerte!`;
             raffle_id: reservation.raffle_id,
             reservation_id: reservation.id,
             participant_id: null,
-            event_type: 'payment_confirmed',
+            event_type: decision === 'confirmed'
+              ? 'payment_confirmed'
+              : 'payment_rejected',
             status: 'prepared',
             sent_at: null,
             created_at: new Date().toISOString()
-          
-        });
+          });
 
         if (logError) {
           console.error('No se pudo registrar el mensaje:', logError);
@@ -2125,13 +2169,15 @@ Gracias por confiar en LOTORICHI. ¡Mucha suerte!`;
         if (whatsappWindow) {
           whatsappWindow.location.replace(whatsappUrl);
         } else {
-          alert('El pago fue confirmado, pero Chrome bloqueó WhatsApp. Permite las ventanas emergentes e inténtalo nuevamente.');
+          alert('La revisión se completó, pero el navegador bloqueó WhatsApp. Permite las ventanas emergentes e inténtalo nuevamente.');
         }
       } else {
-        alert('El pago fue confirmado, pero no se encontró un teléfono válido para abrir WhatsApp.');
+        alert(
+          decision === 'confirmed'
+            ? 'El pago fue confirmado, pero no se encontró un teléfono válido para abrir WhatsApp.'
+            : 'El pago fue rechazado, pero no se encontró un teléfono válido para abrir WhatsApp.'
+        );
       }
-    } else if (whatsappWindow) {
-      whatsappWindow.close();
     }
 
     toast(
@@ -3074,8 +3120,18 @@ paymentDetails.plin.qr = plinQrFile && plinQrFile.size > 0
 });
 
 
+const mobileMenuToggle = $('#mobile-menu-toggle');
+const organizerSidebar = document.querySelector('.sidebar');
+
+mobileMenuToggle?.addEventListener('click', () => {
+  const isOpen = organizerSidebar.classList.toggle('menu-open');
+  mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+});
+
 document.querySelectorAll('[data-soon]').forEach(button => {
   button.addEventListener('click', () => {
+    organizerSidebar.classList.remove('menu-open');
+    mobileMenuToggle?.setAttribute('aria-expanded', 'false');
 
     // MOSTRAR RESERVAS Y PAGOS
     if (button.dataset.soon === 'Reservas y pagos') {

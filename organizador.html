@@ -15,9 +15,18 @@
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="./organizador.html"><span class="brand-dot"></span> LOTO<span>RICHI</span></a>
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="organizer-navigation"
+      >
+        ☰ Menú
+      </button>
       <div class="side-caption">ESPACIO DE TRABAJO</div>
       
-    <nav class="navigation">
+    <nav class="navigation" id="organizer-navigation">
       <a class="nav-item active" href="./organizador.html"><span>▦</span> Resumen</a>
       <button class="nav-item" data-soon="Mis rifas"><span>◈</span> Mis rifas</button>
       <button class="nav-item" data-soon="Participantes"><span>◎</span> Participantes</button>
@@ -133,14 +142,17 @@
   <th>PARTICIPANTE</th>
   <th>TELÉFONO</th>
   <th>RIFA</th>
-  <th>NÚMERO</th>
+  <th>NÚMEROS</th>
   <th>TOTAL</th>
   <th>FECHA</th>
-  <th>MEDIO DE PAGO</th>
+  <th>MEDIO<br>DE PAGO</th>
   <th>N.º OPERACIÓN</th>
   <th>COMPROBANTE</th>
   <th>ESTADO</th>
-  <th>ACCIÓN</th>
+  <th>CONFIRMAR RESERVA</th>
+  <th>RESERVA POR VENCER</th>
+  <th>CONFIRMAR PAGO</th>
+  <th>RECHAZAR PAGO</th>
 </tr>
 
       </thead>

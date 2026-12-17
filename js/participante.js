@@ -932,7 +932,8 @@
     // REGISTRAR RESERVA EN DEMO O EN SUPABASE
     $('#reservation-form').addEventListener('submit', async (event) => {
       event.preventDefault();
-
+      if (!DEMO_MODE) return;
+      
       if (!currentRaffle || selectedNumbers.length === 0) {
         alert('No hay números seleccionados.');
         return;

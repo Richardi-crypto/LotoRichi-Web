@@ -1317,14 +1317,18 @@ if (expirationError) {
 // PAQUETES Y SOLICITUD DE COMPRA
 // ==========================================
 
-const { data: packages, error: packagesError } = await supabase
+const { data: packagesData, error: packagesError } = await supabase
   .schema('lotorichi')
   .from('packages')
   .select('id, name, description, price, raffle_authorizations')
   .eq('is_active', true)
   .order('price', { ascending: true });
 
-if (packagesError) throw packagesError;
+const packages = packagesData || [];
+
+if (packagesError) {
+  console.error('Error cargando paquetes:', packagesError);
+}
 
 const packagesContainer = $('#available-packages');
 

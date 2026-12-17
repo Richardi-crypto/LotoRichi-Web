@@ -58,15 +58,17 @@ async function loadAdminPanel() {
   }
 
   $('#admin-name').textContent =
-    profile.full_name || user.email || 'Administrador';
+  profile.full_name || user.email || 'Administrador';
 
-    await loadPackages();
+await loadPackages();
+await loadPackagePurchases();
 
-  const [
-    { data: organizers, error: organizersError },
-    { data: raffles, error: rafflesError },
-    { data: profiles, error: profilesError }
-  ] = await Promise.all([
+const [
+  { data: organizers, error: organizersError },
+  { data: raffles, error: rafflesError },
+  { data: profiles, error: profilesError }
+] = await Promise.all([
+  
     supabase.from('organizers').select('id, display_name, account_status'),
     supabase.from('raffles').select('id'),
     supabase.from('profiles').select('id')
@@ -528,6 +530,89 @@ async function togglePackage(id, currentlyActive) {
 }
 
 $('#add-package-button').addEventListener('click', createPackage);
+$('#refresh-package-purchases')?.addEventListener('click', () => {
+  loadPackagePurchases();
+});
+
+
+// ========================================
+// COMPRAS DE PAQUETES - ADMINISTRADOR
+// ========================================
+
+async function loadPackagePurchases() {
+  const table = $('#package-purchases-table');
+  const message = $('#package-purchases-message');
+
+  if (!table || DEMO_MODE) return;
+
+  table.innerHTML =
+    '<tr><td colspan="8">Cargando compras...</td></tr>';
+
+  message.textContent = '';
+
+  try {
+    const { data: purchases, error } = await supabase
+      .from('package_purchases')
+      .select(`
+        id,
+        organizer_id,
+        package_name,
+        amount,
+        raffle_authorizations,
+        payment_reference,
+        receipt_url,
+        status,
+        created_at
+      `)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!purchases || purchases.length === 0) {
+      table.innerHTML =
+        '<tr><td colspan="8">Todavía no hay compras registradas.</td></tr>';
+      return;
+    }
+
+    const organizerIds = [
+      ...new Set(purchases.map(item => item.organizer_id))
+    ];
+
+    const { data: organizers, error: organizersError } = await supabase
+      .from('organizers')
+      .select('id, display_name')
+      .in('id', organizerIds);
+
+    if (organizersError) throw organizersError;
+
+    const organizerNames = new Map(
+      (organizers || []).map(item => [item.id, item.display_name])
+    );
+
+    table.innerHTML = purchases.map(item => `
+      <tr>
+        <td>${escapeHtml(
+          organizerNames.get(item.organizer_id) || 'Organizador'
+        )}</td>
+        <td>${escapeHtml(item.package_name)}</td>
+        <td>S/ ${Number(item.amount).toFixed(2)}</td>
+        <td>${Number(item.raffle_authorizations)}</td>
+        <td>${escapeHtml(item.payment_reference || '—')}</td>
+        <td>${item.receipt_url ? 'Adjunto' : 'Sin comprobante'}</td>
+        <td>${new Date(item.created_at).toLocaleDateString('es-PE')}</td>
+        <td>${escapeHtml(item.status)}</td>
+      </tr>
+    `).join('');
+
+  } catch (error) {
+    console.error('Error cargando compras de paquetes:', error);
+
+    table.innerHTML =
+      '<tr><td colspan="8">No se pudieron cargar las compras.</td></tr>';
+
+    message.textContent = error.message;
+  }
+}
 
 // ==============================
 // VENTANA NUEVO ORGANIZADOR

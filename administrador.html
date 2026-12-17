@@ -81,6 +81,47 @@
   </div>
 </section>
 
+
+<!-- COMPRAS DE PAQUETES -->
+<section class="panel" id="package-purchases-section">
+  <div class="section-heading">
+    <div>
+      <h2>Compras de paquetes</h2>
+      <p>Revisa los comprobantes y autoriza las compras de los organizadores.</p>
+    </div>
+
+    <button id="refresh-package-purchases"
+            class="secondary-button"
+            type="button">
+      Actualizar
+    </button>
+  </div>
+
+  <p id="package-purchases-message" role="status"></p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Organizador</th>
+          <th>Paquete</th>
+          <th>Importe</th>
+          <th>Autorizaciones</th>
+          <th>Operación</th>
+          <th>Comprobante</th>
+          <th>Fecha</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="package-purchases-table">
+        <tr>
+          <td colspan="8">Cargando compras...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <section id="organizer-modal" class="admin-modal hidden">
   <div class="admin-modal-content">
     <button id="close-organizer-modal" class="modal-close" type="button">×</button>

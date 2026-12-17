@@ -222,30 +222,10 @@ async function getValidAccess(authClient, expectedRole) {
   return !!organizer && organizer.account_status === 'active';
 }
 
-async function updateRoleCards() {
-  try {
-    const isOrganizer = await getValidAccess(
-      supabaseOrganizer,
-      'organizer'
-    );
-
-    console.log('DIAGNÓSTICO LOTORICHI:', {
-      isOrganizer
-    });
-
-    // Si hay una sesión válida de organizador,
-    // ocultamos el acceso de administrador.
-    roleList.querySelector('[data-role="platform_admin"]').hidden =
-      isOrganizer;
-
-    // El organizador y el participante permanecen visibles.
-    roleList.querySelector('[data-role="organizer"]').hidden = false;
-
-    roleList.querySelector('[data-role="participant"]').hidden = false;
-
-  } catch (error) {
-    console.error('Error detectando accesos:', error);
-  }
+function updateRoleCards() {
+  roleList.querySelector('[data-role="platform_admin"]').hidden = false;
+  roleList.querySelector('[data-role="organizer"]').hidden = false;
+  roleList.querySelector('[data-role="participant"]').hidden = false;
 }
 
 function showMessage(message, type = '') {

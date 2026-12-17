@@ -691,6 +691,64 @@ table.querySelectorAll('[data-chocolateo]').forEach(button => {
   });
 }
 
+
+async function openPackagePurchaseDialog(pkg, organizer, user) {
+  if (!pkg || !organizer?.id || !user?.id) {
+    toast('No se pudo identificar el paquete o el organizador.');
+    return;
+  }
+
+  const confirmed = confirm(
+    `Vas a solicitar el paquete ${pkg.name}.\n\n` +
+    `Precio: S/ ${Number(pkg.price).toFixed(2)}\n` +
+    `Autorizaciones: ${Number(pkg.raffle_authorizations)}\n\n` +
+    `¿Deseas continuar?`
+  );
+
+  if (!confirmed) return;
+
+  const paymentReference = prompt(
+    'Ingresa el número de operación del pago:'
+  );
+
+  if (paymentReference === null) return;
+
+  const cleanReference = paymentReference.trim();
+
+  if (!cleanReference) {
+    toast('Debes ingresar el número de operación.');
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .schema('lotorichi')
+      .from('package_purchases')
+      .insert({
+        organizer_id: organizer.id,
+        package_id: pkg.id,
+        package_name: pkg.name,
+        amount: Number(pkg.price),
+        raffle_authorizations: Number(pkg.raffle_authorizations),
+        payment_reference: cleanReference,
+        status: 'pending'
+      })
+      .select('id')
+      .single();
+
+    if (error) throw error;
+
+    toast('Solicitud de compra registrada. Está pendiente de revisión.');
+
+    console.log('COMPRA REGISTRADA:', data.id);
+
+  } catch (error) {
+    console.error('Error al registrar la compra:', error);
+    toast('No se pudo registrar la compra: ' + error.message);
+  }
+}
+
+
 async function loadDashboard() {
   let reservations = [];
 

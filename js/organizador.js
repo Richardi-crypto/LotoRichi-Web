@@ -1313,7 +1313,10 @@ if (expirationError) {
     .order('created_at', { ascending: false })
 ]);
 
-// CARGAR PAQUETES ACTIVOS DE LOTORICHI
+// ==========================================
+// PAQUETES Y SOLICITUD DE COMPRA
+// ==========================================
+
 const { data: packages, error: packagesError } = await supabase
   .schema('lotorichi')
   .from('packages')
@@ -1330,17 +1333,27 @@ if (packagesContainer) {
     packagesContainer.innerHTML =
       '<p class="muted">No hay paquetes disponibles actualmente.</p>';
   } else {
-    packagesContainer.innerHTML = packages.map(pkg => `
+    packagesContainer.innerHTML = packages.map((pkg, index) => `
       <article class="package-card">
         <h3>${escapeHtml(pkg.name)}</h3>
         <p>${escapeHtml(pkg.description || '')}</p>
         <strong>${money(pkg.price)}</strong>
-        <p>${pkg.raffle_authorizations} autorización(es) para rifas</p>
-        <button type="button" class="primary-button" disabled>
-          Próximamente
+        <p>${Number(pkg.raffle_authorizations)} autorización(es) para rifas</p>
+        <button
+          type="button"
+          class="primary-button"
+          data-buy-package="${index}">
+          Comprar paquete
         </button>
       </article>
     `).join('');
+
+    packagesContainer.querySelectorAll('[data-buy-package]').forEach(button => {
+      button.addEventListener('click', () => {
+        const pkg = packages[Number(button.dataset.buyPackage)];
+        openPackagePurchaseDialog(pkg, organizer, user);
+      });
+    });
   }
 }
 
@@ -2214,6 +2227,197 @@ Gracias por tu comprensión. 🍀`;
     });
   });
 
+}
+
+
+// ==========================================
+// COMPRA DE PAQUETES - ORGANIZADOR
+// ==========================================
+
+async function openPackagePurchaseDialog(pkg, organizer, user) {
+  if (!pkg || !organizer?.id || !user?.id) {
+    alert('No se pudo identificar el paquete o el organizador.');
+    return;
+  }
+
+  // Evitar solicitudes duplicadas del mismo paquete pendientes.
+  const { data: existingPurchase, error: existingError } = await supabase
+    .schema('lotorichi')
+    .from('package_purchases')
+    .select('id')
+    .eq('organizer_id', organizer.id)
+    .eq('package_id', pkg.id)
+    .eq('status', 'pending')
+    .limit(1);
+
+  if (existingError) {
+    console.error('Error al verificar compras pendientes:', existingError);
+    alert('No se pudo verificar si ya tienes una solicitud pendiente.');
+    return;
+  }
+
+  if (existingPurchase?.length) {
+    alert('Ya tienes una solicitud pendiente para este paquete. Espera la revisión del administrador.');
+    return;
+  }
+
+  // Crear ventana del formulario.
+  const oldDialog = document.querySelector('#package-purchase-dialog');
+  if (oldDialog) oldDialog.remove();
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'package-purchase-dialog';
+
+  dialog.innerHTML = `
+    <form id="package-purchase-form">
+      <h2>Comprar paquete</h2>
+
+      <p><strong>${escapeHtml(pkg.name)}</strong></p>
+      <p>Autorizaciones: ${Number(pkg.raffle_authorizations)}</p>
+      <p>Importe: ${money(pkg.price)}</p>
+
+      <label for="package-payment-reference">
+        Número de operación
+      </label>
+      <input
+        id="package-payment-reference"
+        name="payment_reference"
+        type="text"
+        maxlength="100"
+        required
+        placeholder="Ingresa el número de operación">
+
+      <label for="package-receipt-file">
+        Comprobante de pago
+      </label>
+      <input
+        id="package-receipt-file"
+        name="receipt"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        required>
+
+      <p id="package-purchase-message" role="status"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="cancel-package-purchase"
+          class="secondary-button">
+          Cancelar
+        </button>
+
+        <button type="submit" id="submit-package-purchase"
+          class="primary-button">
+          Enviar solicitud
+        </button>
+      </div>
+    </form>
+  `;
+
+  document.body.appendChild(dialog);
+
+  const form = dialog.querySelector('#package-purchase-form');
+  const message = dialog.querySelector('#package-purchase-message');
+  const submitButton = dialog.querySelector('#submit-package-purchase');
+
+  dialog.querySelector('#cancel-package-purchase')
+    .addEventListener('click', () => dialog.close());
+
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+
+  dialog.showModal();
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const operationReference = form.elements.payment_reference.value.trim();
+    const receiptFile = form.elements.receipt.files[0];
+
+    if (!operationReference || !receiptFile) {
+      message.textContent = 'Ingresa el número de operación y adjunta el comprobante.';
+      return;
+    }
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowedTypes.includes(receiptFile.type)) {
+      message.textContent = 'Solo se permiten imágenes JPG, PNG o WEBP.';
+      return;
+    }
+
+    if (receiptFile.size > 5 * 1024 * 1024) {
+      message.textContent = 'El comprobante no puede superar los 5 MB.';
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Enviando...';
+    message.textContent = 'Registrando solicitud...';
+
+    let uploadedFilePath = null;
+
+    try {
+      const extension = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp'
+      }[receiptFile.type];
+
+      uploadedFilePath =
+        `${user.id}/package-purchases/${crypto.randomUUID()}.${extension}`;
+
+      // Subir comprobante al bucket existente.
+      const { error: uploadError } = await supabase.storage
+        .from('comprobantes-pago')
+        .upload(uploadedFilePath, receiptFile, {
+          contentType: receiptFile.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      // Registrar solicitud de compra.
+      const { error: purchaseError } = await supabase
+        .schema('lotorichi')
+        .from('package_purchases')
+        .insert({
+          organizer_id: organizer.id,
+          package_id: pkg.id,
+          package_name: pkg.name,
+          amount: Number(pkg.price),
+          raffle_authorizations: Number(pkg.raffle_authorizations),
+          payment_reference: operationReference,
+          receipt_url: uploadedFilePath,
+          status: 'pending'
+        });
+
+      if (purchaseError) throw purchaseError;
+
+      message.textContent = '¡Solicitud enviada! Está pendiente de revisión.';
+      alert('Tu solicitud de compra fue enviada correctamente. El administrador verificará el pago.');
+
+      dialog.close();
+
+    } catch (error) {
+      console.error('Error al registrar compra de paquete:', error);
+
+      // Retirar el archivo si no se pudo registrar la compra.
+      if (uploadedFilePath) {
+        const { error: removeError } = await supabase.storage
+          .from('comprobantes-pago')
+          .remove([uploadedFilePath]);
+
+        if (removeError) {
+          console.error('No se pudo retirar el comprobante:', removeError);
+        }
+      }
+
+      message.textContent =
+        error.message || 'No se pudo enviar la solicitud.';
+
+      submitButton.disabled = false;
+      submitButton.textContent = 'Enviar solicitud';
+    }
+  });
 }
 
 function escapeHtml(value) {

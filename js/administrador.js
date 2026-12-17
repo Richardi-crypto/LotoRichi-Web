@@ -535,7 +535,6 @@ $('#refresh-package-purchases')?.addEventListener('click', () => {
   loadPackagePurchases();
 });
 
-
 // ========================================
 // COMPRAS DE PAQUETES - ADMINISTRADOR
 // ========================================
@@ -592,17 +591,63 @@ async function loadPackagePurchases() {
       (organizers || []).map(item => [item.id, item.display_name])
     );
 
-    table.innerHTML = purchases.map(item => `
+    // Generar enlaces temporales para visualizar los comprobantes.
+    const purchasesWithReceipts = await Promise.all(
+      purchases.map(async item => {
+        if (!item.receipt_url) {
+          return { ...item, receiptSignedUrl: null };
+        }
+
+        const { data, error: receiptError } = await supabase.storage
+          .from('comprobantes-pago')
+          .createSignedUrl(item.receipt_url, 300);
+
+        if (receiptError) {
+          console.error(
+            'Error generando enlace del comprobante:',
+            item.id,
+            receiptError
+          );
+
+          return { ...item, receiptSignedUrl: null };
+        }
+
+        return {
+          ...item,
+          receiptSignedUrl: data?.signedUrl || null
+        };
+      })
+    );
+
+    table.innerHTML = purchasesWithReceipts.map(item => `
       <tr>
         <td>${escapeHtml(
           organizerNames.get(item.organizer_id) || 'Organizador'
         )}</td>
+
         <td>${escapeHtml(item.package_name)}</td>
+
         <td>S/ ${Number(item.amount).toFixed(2)}</td>
+
         <td>${Number(item.raffle_authorizations)}</td>
+
         <td>${escapeHtml(item.payment_reference || '—')}</td>
-        <td>${item.receipt_url ? 'Adjunto' : 'Sin comprobante'}</td>
+
+        <td>
+          ${
+            item.receiptSignedUrl
+              ? `<a
+                   href="${escapeHtml(item.receiptSignedUrl)}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                   Ver comprobante
+                 </a>`
+              : 'No disponible'
+          }
+        </td>
+
         <td>${new Date(item.created_at).toLocaleDateString('es-PE')}</td>
+
         <td>
           ${
             item.status === 'pending'
@@ -620,6 +665,7 @@ async function loadPackagePurchases() {
       </tr>
     `).join('');
 
+    // Mantener el procedimiento actual de aprobación.
     table.querySelectorAll('[data-approve-package-purchase]')
       .forEach(button => {
         button.addEventListener('click', async () => {
@@ -667,7 +713,6 @@ async function loadPackagePurchases() {
     message.textContent = error.message;
   }
 }
-
 
 // ==============================
 // VENTANA NUEVO ORGANIZADOR

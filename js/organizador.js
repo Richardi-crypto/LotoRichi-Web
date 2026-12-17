@@ -1415,14 +1415,32 @@ body.innerHTML = raffles.map(raffle => {
     Editar
   </button>
 
-      ${raffle.status === 'draft' ? `
-        <button
-          type="button"
-          class="primary-button"
-          data-publish-real="${raffle.id}">
-          Publicar
-        </button>
-      ` : '—'}
+                ${raffle.status === 'draft' ? `
+            <button
+              type="button"
+              class="primary-button"
+              data-publish-real="${raffle.id}">
+              Publicar
+            </button>
+          ` : ''}
+
+          ${raffle.status === 'published' ? `
+            <button
+              type="button"
+              class="secondary-button"
+              data-pause-real="${raffle.id}">
+              Apagar
+            </button>
+          ` : ''}
+
+          ${raffle.status === 'suspended' ? `
+            <button
+              type="button"
+              class="primary-button"
+              data-reactivate-real="${raffle.id}">
+              Encender
+            </button>
+          ` : ''}
     </td>
   </tr>`;
 }).join('');
@@ -1499,6 +1517,84 @@ body.querySelectorAll('[data-publish-real]').forEach(button => {
 });
 }
 
+// ==========================================
+// PAUSAR RIFA
+// ==========================================
+
+body.querySelectorAll('[data-pause-real]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const raffleId = button.dataset.pauseReal;
+
+    if (!confirm('¿Deseas apagar esta rifa? No recibirá nuevas reservas.')) {
+      return;
+    }
+
+    try {
+      button.disabled = true;
+
+      const { data, error } = await supabase
+        .schema('lotorichi')
+        .from('raffles')
+        .update({ status: 'suspended' })
+        .eq('id', raffleId)
+        .eq('organizer_id', organizer.id)
+        .eq('status', 'published')
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      if (!data) throw new Error('No se pudo pausar la rifa.');
+
+      toast('Rifa pausada correctamente.');
+      await loadDashboard();
+
+    } catch (error) {
+      console.error('Error al pausar la rifa:', error);
+      toast('No se pudo pausar: ' + error.message);
+      button.disabled = false;
+    }
+  });
+});
+
+// ==========================================
+// REACTIVAR RIFA
+// ==========================================
+
+body.querySelectorAll('[data-reactivate-real]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const raffleId = button.dataset.reactivateReal;
+
+    if (!confirm('¿Deseas volver a publicar esta rifa?')) {
+      return;
+    }
+
+    try {
+      button.disabled = true;
+
+      const { data, error } = await supabase
+        .schema('lotorichi')
+        .from('raffles')
+        .update({ status: 'published' })
+        .eq('id', raffleId)
+        .eq('organizer_id', organizer.id)
+        .eq('status', 'suspended')
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      if (!data) throw new Error('No se pudo reactivar la rifa.');
+
+      toast('Rifa publicada nuevamente.');
+      await loadDashboard();
+
+    } catch (error) {
+      console.error('Error al reactivar la rifa:', error);
+      toast('No se pudo reactivar: ' + error.message);
+      button.disabled = false;
+    }
+  });
+});
+
 // LEER RESERVAS REALES DEL ORGANIZADOR
 const reservationsTable = $('#organizer-reservations-table');
 
@@ -1508,6 +1604,7 @@ const { data: reservationRows, error: reservationError } = await supabase
   .select(`
     id,
     raffle_id,
+    participant_id,
     status,
     expires_at,
     total_amount,
@@ -1637,7 +1734,12 @@ const numbers = (reservation.reservation_numbers || [])
       : raffleData || {};
 
     return `
-      <tr>
+      <tr
+        data-raffle-id="${escapeHtml(reservation.raffle_id)}"
+        data-participant-id="${escapeHtml(reservation.participant_id || '')}"
+        data-participant-name="${escapeHtml(`${participant.first_name || ''} ${participant.last_name || ''}`.trim())}"
+        data-operation="${escapeHtml(payment.operation_reference || '')}"
+      >
         <td>${escapeHtml(`${participant.first_name || ''} ${participant.last_name || ''}`.trim() || 'Sin datos')}</td>
         <td>${escapeHtml(participant.phone || '—')}</td>
         <td>${escapeHtml(raffle.title || '—')}</td>
@@ -1738,6 +1840,285 @@ const numbers = (reservation.reservation_numbers || [])
     `;
   }).join('');
 
+// ==========================================
+// FILTROS DE RESERVAS Y PAGOS
+// ==========================================
+
+const raffleFilter = $('#reservations-raffle-filter');
+const reservationsSearch = $('#reservations-search');
+const reservationsFilterCount = $('#reservations-filter-count');
+
+// Cargar únicamente las rifas de este organizador
+const organizerRaffles = new Map();
+
+reservationRows.forEach(reservation => {
+  const raffleData = reservation.raffles;
+  const raffle = Array.isArray(raffleData)
+    ? raffleData[0] || {}
+    : raffleData || {};
+
+  if (reservation.raffle_id && raffle.title) {
+    organizerRaffles.set(reservation.raffle_id, raffle.title);
+  }
+});
+
+// Llenar selector de rifas
+raffleFilter.innerHTML = '<option value="">Todas mis rifas</option>';
+
+organizerRaffles.forEach((title, id) => {
+  const option = document.createElement('option');
+  option.value = id;
+  option.textContent = title;
+  raffleFilter.appendChild(option);
+});
+
+// Aplicar filtros
+const applyReservationFilters = () => {
+  const selectedRaffle = raffleFilter.value;
+  const searchText = reservationsSearch.value.trim().toLowerCase();
+
+  const rows = reservationsTable.querySelectorAll('tr[data-raffle-id]');
+
+  let visibleCount = 0;
+
+  rows.forEach(row => {
+    const raffleId = row.dataset.raffleId;
+    const participantName = row.dataset.participantName || '';
+    const operation = row.dataset.operation || '';
+
+    const matchesRaffle =
+      !selectedRaffle || raffleId === selectedRaffle;
+
+    const matchesSearch =
+      !searchText ||
+      participantName.toLowerCase().includes(searchText) ||
+      operation.toLowerCase().includes(searchText);
+
+    const visible = matchesRaffle && matchesSearch;
+
+    row.hidden = !visible;
+
+    if (visible) visibleCount++;
+  });
+
+  reservationsFilterCount.textContent =
+    `Mostrando ${visibleCount} de ${rows.length} reservas`;
+};
+
+// Eventos de los filtros
+raffleFilter.addEventListener('change', applyReservationFilters);
+reservationsSearch.addEventListener('input', applyReservationFilters);
+
+// Mostrar resultados iniciales
+applyReservationFilters();
+
+// ==========================================
+// HISTORIAL REAL DE PARTICIPANTES
+// ==========================================
+
+const realParticipantsTable = $('#organizer-participants-table');
+const personFilter = $('#participants-person-filter');
+const participantRaffleFilter = $('#participants-raffle-filter');
+const participantDateFrom = $('#participants-date-from');
+const participantDateTo = $('#participants-date-to');
+const participantOperationSearch = $('#participants-operation-search');
+const participantFilterCount = $('#participants-filter-count');
+
+// Obtener participantes únicos por su ID
+const participantsMap = new Map();
+
+reservationRows.forEach(reservation => {
+  const participantData = reservation.participants;
+  const participant = Array.isArray(participantData)
+    ? participantData[0] || {}
+    : participantData || {};
+
+  if (!reservation.participant_id) return;
+
+  if (!participantsMap.has(reservation.participant_id)) {
+    participantsMap.set(reservation.participant_id, {
+      id: reservation.participant_id,
+      name: `${participant.first_name || ''} ${participant.last_name || ''}`.trim()
+    });
+  }
+});
+
+// Cargar participantes en el selector
+personFilter.innerHTML =
+  '<option value="">Selecciona un participante</option>';
+
+[...participantsMap.values()]
+  .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+  .forEach(participant => {
+    const option = document.createElement('option');
+    option.value = participant.id;
+    option.textContent = participant.name || 'Sin nombre';
+    personFilter.appendChild(option);
+  });
+
+// Obtener información de una reserva
+const getParticipantReservationData = reservation => {
+  const participantData = reservation.participants;
+  const participant = Array.isArray(participantData)
+    ? participantData[0] || {}
+    : participantData || {};
+
+  const raffleData = reservation.raffles;
+  const raffle = Array.isArray(raffleData)
+    ? raffleData[0] || {}
+    : raffleData || {};
+
+  const payment = reservation.payments?.[0] || {};
+
+  const numbers = (reservation.reservation_numbers || [])
+    .map(item => {
+      const data = item.raffle_numbers;
+      const number = Array.isArray(data) ? data[0] : data;
+      return number?.number_value;
+    })
+    .filter(value => value !== undefined && value !== null)
+    .join(', ');
+
+  return {
+    participant,
+    raffle,
+    payment,
+    numbers
+  };
+};
+
+// Actualizar rifas disponibles para la persona seleccionada
+const updateParticipantRaffles = () => {
+  const participantId = personFilter.value;
+
+  const participantReservations = reservationRows.filter(
+    reservation => reservation.participant_id === participantId
+  );
+
+  const rafflesMap = new Map();
+
+  participantReservations.forEach(reservation => {
+    const { raffle } = getParticipantReservationData(reservation);
+
+    if (reservation.raffle_id && raffle.title) {
+      rafflesMap.set(reservation.raffle_id, raffle.title);
+    }
+  });
+
+  participantRaffleFilter.innerHTML =
+    '<option value="">Todas sus rifas</option>';
+
+  rafflesMap.forEach((title, id) => {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = title;
+    participantRaffleFilter.appendChild(option);
+  });
+
+  participantRaffleFilter.disabled = !participantId;
+};
+
+// Mostrar historial del participante
+const applyParticipantFilters = () => {
+  const participantId = personFilter.value;
+
+  if (!participantId) {
+    realParticipantsTable.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-cell">
+          Selecciona un participante para consultar su historial.
+        </td>
+      </tr>
+    `;
+
+    participantFilterCount.textContent = '';
+    participantRaffleFilter.disabled = true;
+    return;
+  }
+
+  const selectedRaffle = participantRaffleFilter.value;
+  const dateFrom = participantDateFrom.value;
+  const dateTo = participantDateTo.value;
+  const operationSearch =
+    participantOperationSearch.value.trim().toLowerCase();
+
+  const filteredReservations = reservationRows.filter(reservation => {
+    if (reservation.participant_id !== participantId) return false;
+
+    if (selectedRaffle && reservation.raffle_id !== selectedRaffle) {
+      return false;
+    }
+
+    const reservationDate = reservation.created_at
+      ? reservation.created_at.slice(0, 10)
+      : '';
+
+    if (dateFrom && (!reservationDate || reservationDate < dateFrom)) {
+      return false;
+    }
+
+    if (dateTo && (!reservationDate || reservationDate > dateTo)) {
+      return false;
+    }
+
+    const { payment } = getParticipantReservationData(reservation);
+
+    if (
+      operationSearch &&
+      !String(payment.operation_reference || '')
+        .toLowerCase()
+        .includes(operationSearch)
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+
+  if (filteredReservations.length === 0) {
+    realParticipantsTable.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-cell">
+          No se encontraron participaciones con esos filtros.
+        </td>
+      </tr>
+    `;
+  } else {
+    realParticipantsTable.innerHTML = filteredReservations.map(reservation => {
+      const { participant, raffle, numbers } =
+        getParticipantReservationData(reservation);
+
+      return `
+        <tr>
+          <td>${escapeHtml(
+            `${participant.first_name || ''} ${participant.last_name || ''}`.trim()
+          )}</td>
+          <td>${escapeHtml(raffle.title || '-')}</td>
+          <td>${escapeHtml(numbers || '-')}</td>
+          <td>S/ ${Number(reservation.total_amount || 0).toFixed(2)}</td>
+          <td>${escapeHtml(reservation.status || '-')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  participantFilterCount.textContent =
+    `Mostrando ${filteredReservations.length} participaciones de ${reservationRows.filter(row => row.participant_id === participantId).length} registradas`;
+};
+
+// Eventos de filtros
+personFilter.onchange = () => {
+  updateParticipantRaffles();
+  applyParticipantFilters();
+};
+
+participantRaffleFilter.onchange = applyParticipantFilters;
+participantDateFrom.onchange = applyParticipantFilters;
+participantDateTo.onchange = applyParticipantFilters;
+participantOperationSearch.oninput = applyParticipantFilters;
+
+// Estado inicial
+applyParticipantFilters();
 
   // WHATSAPP REAL: REGISTRAR, ABRIR Y CONFIRMAR ENVÍO
   reservationsTable.querySelectorAll('[data-real-reminder]').forEach(button => {

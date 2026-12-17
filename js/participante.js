@@ -43,6 +43,8 @@
 
     let currentParticipantId = null;
 
+    let participantReservationsData = [];
+
     async function loadParticipantPanel() {
 
     // ABRIR PERFIL DESDE EL MENÚ
@@ -1639,6 +1641,8 @@
 
         if (reservationsError) throw reservationsError;
 
+        participantReservationsData = reservations || [];
+
         if (!reservations || reservations.length === 0) {
           table.innerHTML = `
             <tr><td colspan="5">Todavía no tienes reservas.</td></tr>
@@ -1708,13 +1712,106 @@
 
         const raffleMap = new Map((raffleRows || []).map(item => [item.id, item.title]));
         const numberMap = new Map(raffleNumberRows.map(item => [item.id, item.number_value]));
+        
+        // ==========================================
+        // APLICAR CRITERIOS DE LOS FILTROS
+        // ==========================================
+
+        function getFilteredParticipantReservations() {
+          const search = ($('#participant-search')?.value || '').trim().toLowerCase();
+          const raffleIdFilter = $('#participant-filter-raffle')?.value || '';
+          const statusFilter = $('#participant-filter-status')?.value || '';
+          const dateFrom = $('#participant-filter-from')?.value || '';
+          const dateTo = $('#participant-filter-to')?.value || '';
+
+          return reservations.filter(reservation => {
+            const raffleTitle = raffleMap.get(reservation.raffle_id) || 'Rifa';
+
+            const numbers = (reservationNumbers || [])
+              .filter(item => item.reservation_id === reservation.id)
+              .map(item => numberMap.get(item.raffle_number_id))
+              .filter(value => value !== undefined)
+              .join(' ');
+
+            const latestPayment = paymentMap.get(reservation.id);
+
+            const paymentUnderReview = latestPayment?.status === 'pending';
+
+            const expirationTime = reservation.expires_at
+              ? new Date(reservation.expires_at).getTime()
+              : null;
+
+            const originalStatus = String(reservation.status || '').toLowerCase();
+
+            const isExpired =
+              originalStatus === 'pending' &&
+              expirationTime !== null &&
+              Date.now() >= expirationTime &&
+              !paymentUnderReview;
+
+            const status = isExpired ? 'expired' : originalStatus;
+
+            const matchesSearch =
+              !search ||
+              raffleTitle.toLowerCase().includes(search) ||
+              numbers.toLowerCase().includes(search);
+
+            const matchesRaffle =
+              !raffleIdFilter || reservation.raffle_id === raffleIdFilter;
+
+            let matchesStatus = true;
+
+            if (statusFilter === 'review') {
+              matchesStatus = paymentUnderReview;
+            } else if (statusFilter === 'pending') {
+              matchesStatus = status === 'pending' && !paymentUnderReview;
+            } else if (statusFilter) {
+              matchesStatus = status === statusFilter;
+            }
+
+            const reservationDate = reservation.created_at
+              ? new Date(reservation.created_at).toISOString().slice(0, 10)
+              : '';
+
+            const matchesFrom = !dateFrom || reservationDate >= dateFrom;
+            const matchesTo = !dateTo || reservationDate <= dateTo;
+
+            return (
+              matchesSearch &&
+              matchesRaffle &&
+              matchesStatus &&
+              matchesFrom &&
+              matchesTo
+            );
+          });
+        }
+        // ==========================================
+          // PREPARAR DATOS PARA LOS FILTROS
+          // ==========================================
+
+          const raffleFilter = $('#participant-filter-raffle');
+
+          if (raffleFilter) {
+            const selectedRaffle = raffleFilter.value;
+
+            raffleFilter.innerHTML = '<option value="">Todas las rifas</option>';
+
+            (raffleRows || []).forEach(raffle => {
+              const option = document.createElement('option');
+              option.value = raffle.id;
+              option.textContent = raffle.title;
+              raffleFilter.appendChild(option);
+            });
+
+            raffleFilter.value = selectedRaffle;
+          }
 
         // Mostrar cada reserva agrupando sus números
-        let totalNumbers = 0;
-        let pendingCount = 0;
-        let confirmedCount = 0;
+            let totalNumbers = 0;
+            let pendingCount = 0;
+            let confirmedCount = 0;
 
-        table.innerHTML = reservations.map(reservation => {
+            table.innerHTML = reservations.map(reservation => {
           const numbers = (reservationNumbers || []).filter(
             item => item.reservation_id === reservation.id
           );
@@ -1741,7 +1838,7 @@
 
     if (status === 'pending') pendingCount++;
     if (status === 'confirmed' || status === 'paid') confirmedCount++;
-
+    
     const raffleTitle = raffleMap.get(reservation.raffle_id) || 'Rifa';
 
     const numberList = numbers
@@ -1785,20 +1882,80 @@
             .toLocaleDateString('es-PE');
 
           return `
-            <tr>
-              <td>${raffleTitle}</td>
-              <td>${numberList || '—'}</td>
-              <td>S/ ${total.toFixed(2)}</td>
-              <td>${date}</td>
-              <td>
-                <span class="status-tag ${status === 'confirmed' || status === 'paid' ? 'active' : 'draft'}">
-                  ${displayStatusLabel}
-                </span>
-                ${paymentButton}
-              </td>
-            </tr>
-          `;
-        }).join('');
+              <tr
+                data-raffle-id="${reservation.raffle_id}"
+                data-status="${paymentUnderReview ? 'review' : status}"
+                data-search="${`${raffleTitle} ${numberList}`.toLowerCase()}"
+                data-date="${reservation.created_at ? new Date(reservation.created_at).toISOString().slice(0, 10) : ''}"
+              >
+                <td>${raffleTitle}</td>
+                <td>${numberList || '—'}</td>
+                <td>S/ ${total.toFixed(2)}</td>
+                <td>${date}</td>
+                <td>
+                  <span class="status-tag ${status === 'confirmed' || status === 'paid' ? 'active' : 'draft'}">
+                    ${displayStatusLabel}
+                  </span>
+                  ${paymentButton}
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+        // ==========================================
+        // APLICAR FILTROS EN MIS NÚMEROS
+        // ==========================================
+
+        function applyParticipantFilters() {
+          const search = ($('#participant-search')?.value || '').trim().toLowerCase();
+          const raffle = $('#participant-filter-raffle')?.value || '';
+          const status = $('#participant-filter-status')?.value || '';
+          const from = $('#participant-filter-from')?.value || '';
+          const to = $('#participant-filter-to')?.value || '';
+
+          table.querySelectorAll('tbody tr').forEach(row => {
+            const matchesSearch =
+              !search || row.dataset.search.includes(search);
+
+            const matchesRaffle =
+              !raffle || row.dataset.raffleId === raffle;
+
+            const matchesStatus =
+              !status || row.dataset.status === status;
+
+            const matchesFrom =
+              !from || row.dataset.date >= from;
+
+            const matchesTo =
+              !to || row.dataset.date <= to;
+
+            row.hidden = !(
+              matchesSearch &&
+              matchesRaffle &&
+              matchesStatus &&
+              matchesFrom &&
+              matchesTo
+            );
+          });
+        }
+
+        $('#participant-search').oninput = applyParticipantFilters;
+        $('#participant-filter-raffle').onchange = applyParticipantFilters;
+        $('#participant-filter-status').onchange = applyParticipantFilters;
+        $('#participant-filter-from').onchange = applyParticipantFilters;
+        $('#participant-filter-to').onchange = applyParticipantFilters;
+
+        $('#participant-clear-filters').onclick = () => {
+          $('#participant-search').value = '';
+          $('#participant-filter-raffle').value = '';
+          $('#participant-filter-status').value = '';
+          $('#participant-filter-from').value = '';
+          $('#participant-filter-to').value = '';
+
+          applyParticipantFilters();
+        };
+
+        applyParticipantFilters();
             table.querySelectorAll('[data-real-payment]').forEach(button => {
           button.addEventListener('click', () => {
             const reservation = reservations.find(
@@ -2260,12 +2417,10 @@ if (
       const backToRafflesButton = $('#back-to-raffles');
 
         if (backToRafflesButton && raffleId) {
-          backToRafflesButton.href = `./participante.html?rifa=${encodeURIComponent(raffleId)}`;
           backToRafflesButton.classList.remove('hidden');
         }
 
-      
-let raffleQuery = supabase
+  let raffleQuery = supabase
   .schema('lotorichi')
   .from('raffles')
   .select(`
@@ -2446,7 +2601,7 @@ const { data: raffles, error: rafflesError } =
           // Si estamos en el catálogo, abrir la página individual de la rifa
           if (!raffleId) {
             window.location.href =
-              `./participante.html?rifa=${encodeURIComponent(currentRaffle.id)}`;
+              `./participante.html?rifa=${encodeURIComponent(currentRaffle.id)}&organizador=${encodeURIComponent(currentRaffle.organizer_id)}`;
             return;
           }
           selectedNumbers = [];

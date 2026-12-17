@@ -134,6 +134,28 @@
 <!-- COLA DE RECORDATORIOS WHATSAPP -->
       <div id="reminder-queue"></div>
 
+            <!-- FILTROS DE RESERVAS Y PAGOS -->
+      <div class="filters-container">
+
+        <label class="field">
+          Filtrar por rifa
+          <select id="reservations-raffle-filter">
+            <option value="">Todas mis rifas</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Buscar participante u operación
+          <input
+            type="search"
+            id="reservations-search"
+            placeholder="Nombre, apellido o número de operación">
+        </label>
+
+        <p id="reservations-filter-count" class="muted"></p>
+
+      </div>
+
       <div class="table-wrap">
         <table>
       <thead>
@@ -178,6 +200,46 @@
       </p>
     </div>
   </div>
+
+  <!-- FILTROS DE PARTICIPANTES -->
+<div class="filters-container">
+
+  <label class="field">
+    Buscar / seleccionar participante
+    <select id="participants-person-filter">
+      <option value="">Selecciona un participante</option>
+    </select>
+  </label>
+
+  <label class="field">
+    Filtrar por rifa
+    <select id="participants-raffle-filter" disabled>
+      <option value="">Todas sus rifas</option>
+    </select>
+  </label>
+
+  <label class="field">
+    Fecha desde
+    <input type="date" id="participants-date-from">
+  </label>
+
+  <label class="field">
+    Fecha hasta
+    <input type="date" id="participants-date-to">
+  </label>
+
+  <label class="field">
+    Número de operación
+    <input
+      type="search"
+      id="participants-operation-search"
+      placeholder="Buscar número de operación"
+    >
+  </label>
+
+  <p id="participants-filter-count" class="muted"></p>
+
+</div>
 
   <div class="table-wrap">
     <table>

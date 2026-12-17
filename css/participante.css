@@ -1616,3 +1616,58 @@ td {
   font-size: 21px;
   line-height: 1;
 }
+
+/* ==========================================
+   FILTROS HORIZONTALES - MIS NÚMEROS
+========================================== */
+
+.participant-filters {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.participant-filters .field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  flex: 1;
+  min-width: 130px;
+}
+
+.participant-filters input,
+.participant-filters select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.participant-filters .secondary-button {
+  height: 40px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Adaptación para celulares */
+@media (max-width: 600px) {
+  .participant-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .participant-filters .field {
+    min-width: 0;
+  }
+
+  .participant-filters .secondary-button {
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+}

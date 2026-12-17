@@ -444,6 +444,59 @@
         </div>
       </div>
 
+
+<!-- FILTROS DE MIS NÚMEROS -->
+<div class="participant-filters">
+
+  <label class="field">
+    NRO. OPERACIÓN
+    <input
+      type="search"
+      id="participant-search"
+      placeholder="Ingresa el número de operación..."
+    >
+  </label>
+
+  <label class="field">
+    Rifa
+    <select id="participant-filter-raffle">
+      <option value="">Todas las rifas</option>
+    </select>
+  </label>
+
+  <label class="field">
+    Estado
+    <select id="participant-filter-status">
+      <option value="">Todos los estados</option>
+      <option value="pending">Pendiente de pago</option>
+      <option value="review">Pago en revisión</option>
+      <option value="confirmed">Confirmada</option>
+      <option value="paid">Pagada</option>
+      <option value="expired">Vencida</option>
+      <option value="cancelled">Cancelada</option>
+    </select>
+  </label>
+
+  <label class="field">
+    Desde
+    <input type="date" id="participant-filter-from">
+  </label>
+
+  <label class="field">
+    Hasta
+    <input type="date" id="participant-filter-to">
+  </label>
+
+  <button
+    type="button"
+    id="participant-clear-filters"
+    class="secondary-button">
+    Limpiar filtros
+  </button>
+
+</div>
+<!-- FIN FILTROS DE MIS NÚMEROS -->
+
       <div class="table-wrap">
         <table>
           <thead>

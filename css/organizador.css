@@ -613,8 +613,9 @@ button{font:inherit}.app-shell{min-height:100vh}.sidebar{position:fixed;inset:0 
 }
 
 .filters-container .field {
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 0 1 320px;
+  width: 320px;
+  min-width: 220px;
   margin: 0;
 }
 
@@ -640,3 +641,4 @@ button{font:inherit}.app-shell{min-height:100vh}.sidebar{position:fixed;inset:0 
     width: 100%;
   }
 }
+

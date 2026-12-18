@@ -1666,6 +1666,14 @@ td {
     min-width: 0;
   }
 
+  .participant-filters .field:has(#participant-filter-from) {
+    grid-column: 1;
+  }
+
+  .participant-filters .field:has(#participant-filter-to) {
+    grid-column: 2;
+  }
+
   .participant-filters .secondary-button {
     width: 100%;
     grid-column: 1 / -1;

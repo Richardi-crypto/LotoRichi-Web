@@ -118,6 +118,7 @@
                 if (participantProfile?.classList.contains('participant-profile-onboarding')) {
                     participantProfile.classList.remove('participant-profile-onboarding');
                     participantProfile.classList.add('hidden');
+                    participantProfile.style.display = 'none';
                 }
 
                 currentParticipantProfile = {

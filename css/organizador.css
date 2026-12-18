@@ -642,3 +642,39 @@ button{font:inherit}.app-shell{min-height:100vh}.sidebar{position:fixed;inset:0 
   }
 }
 
+
+/* ==========================================
+   CORRECCIÓN DEFINITIVA DE FILTROS MÓVILES
+========================================== */
+
+@media (max-width: 600px) {
+
+  .filters-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin: 14px 0;
+  }
+
+  .filters-container .field {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .filters-container .field select,
+  .filters-container .field input {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .filters-container > p {
+    margin: 0;
+  }
+}

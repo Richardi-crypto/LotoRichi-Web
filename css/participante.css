@@ -1706,3 +1706,110 @@ td {
   }
 
 }
+
+
+/* ==========================================
+   LOTORICHI - PORTADA DE BIENVENIDA
+========================================== */
+
+.participant-app-hidden {
+  display: none !important;
+}
+
+.participant-welcome {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(115, 62, 160, .34), transparent 58%),
+    linear-gradient(145deg, #100c20, #211338 55%, #100c20);
+}
+
+.welcome-image-button {
+  display: block;
+  width: min(100%, 590px);
+  max-height: calc(100dvh - 78px);
+  padding: 0;
+  border: 1px solid rgba(255, 204, 91, .55);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #1b1230;
+  cursor: pointer;
+  box-shadow:
+    0 0 24px rgba(255, 190, 70, .22),
+    0 22px 70px rgba(0, 0, 0, .55);
+  animation: welcome-float 4s ease-in-out infinite;
+  transition: transform .35s ease, opacity .4s ease, box-shadow .35s ease;
+}
+
+.welcome-image-button:hover {
+  transform: translateY(-4px) scale(1.008);
+  box-shadow:
+    0 0 34px rgba(255, 205, 105, .38),
+    0 26px 80px rgba(0, 0, 0, .6);
+}
+
+.welcome-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 80px);
+  object-fit: contain;
+}
+
+.welcome-hint {
+  margin: 0;
+  color: rgba(255, 255, 255, .78);
+  font-size: 12px;
+  letter-spacing: .4px;
+  animation: welcome-hint-pulse 2s ease-in-out infinite;
+}
+
+.participant-welcome.welcome-exit {
+  animation: welcome-fade-out .45s ease forwards;
+}
+
+@keyframes welcome-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes welcome-hint-pulse {
+  0%, 100% { opacity: .58; }
+  50% { opacity: 1; }
+}
+
+@keyframes welcome-fade-out {
+  to { opacity: 0; transform: scale(1.025); }
+}
+
+@media (max-width: 600px) {
+  .participant-welcome {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .welcome-image-button {
+    width: min(100%, 480px);
+    border-radius: 14px;
+  }
+
+  .welcome-hint {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-image-button,
+  .welcome-hint {
+    animation: none;
+  }
+}

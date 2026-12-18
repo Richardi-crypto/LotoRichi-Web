@@ -19,7 +19,17 @@
 </head>
 
 <body>
-  <main class="admin-shell">
+  <!-- PORTADA DE BIENVENIDA LOTORICHI -->
+  <section id="participant-welcome" class="participant-welcome" aria-label="Bienvenida a LOTORICHI">
+    <button type="button" id="enter-raffle-button" class="welcome-image-button"
+      aria-label="Ingresar a la rifa">
+      <img src="./assets/lotorichi-bienvenida.png"
+        alt="LOTO RICHI: Haz realidad tus sueños. Ingresa a la rifa."
+        class="welcome-image">
+    </button>
+    <p class="welcome-hint">Toca la imagen para ingresar</p>
+  </section>
+  <main class="admin-shell participant-app-hidden">
 
     <header class="topbar">
         <div class="brand">LOTO<span>RICHI</span></div>
@@ -523,5 +533,23 @@
     </footer>
 
   </main>
+  <script>
+    (() => {
+      const welcome = document.getElementById("participant-welcome");
+      const enterButton = document.getElementById("enter-raffle-button");
+      const participantApp = document.querySelector(".admin-shell");
+
+      if (!welcome || !enterButton || !participantApp) return;
+
+      enterButton.addEventListener("click", () => {
+        welcome.classList.add("welcome-exit");
+        window.setTimeout(() => {
+          welcome.hidden = true;
+          participantApp.classList.remove("participant-app-hidden");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }, 450);
+      });
+    })();
+  </script>
 </body>
 </html>

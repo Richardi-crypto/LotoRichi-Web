@@ -1897,3 +1897,21 @@ body {
     gap: 18px;
   }
 }
+
+.profile-close-button {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #302b38;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+#participant-profile {
+  position: relative;
+}

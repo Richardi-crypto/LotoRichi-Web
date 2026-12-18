@@ -52,7 +52,14 @@
     // ABRIR PERFIL DESDE EL MENÚ
       const profileNavLink = document.querySelector('.profile-nav-link');
       const participantProfile = document.getElementById('participant-profile');
+      const closeProfileButton = document.getElementById('close-participant-profile');
 
+        if (closeProfileButton) {
+            closeProfileButton.addEventListener('click', () => {
+                participantProfile.classList.add('hidden');
+                participantProfile.style.display = '';
+            });
+        }
       if (profileNavLink && participantProfile) {
         profileNavLink.addEventListener('click', event => {
             event.preventDefault();
@@ -60,6 +67,14 @@
             const isOpening = participantProfile.classList.contains('hidden');
 
             participantProfile.classList.toggle('hidden');
+            participantProfile.style.display = '';
+
+            if (closeProfileButton) {
+                closeProfileButton.classList.toggle(
+                    'hidden',
+                    !isOpening || participantProfile.classList.contains('participant-profile-onboarding')
+                );
+            }
 
             if (isOpening) {
                 participantProfile.scrollIntoView({

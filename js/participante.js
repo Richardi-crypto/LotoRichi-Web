@@ -113,25 +113,25 @@
 
                 status.textContent = 'Datos guardados';
                 feedback.textContent = 'Tus datos se guardaron correctamente.';
+                const participantProfile = document.getElementById('participant-profile');
+
+                if (participantProfile?.classList.contains('participant-profile-onboarding')) {
+                    participantProfile.classList.remove('participant-profile-onboarding');
+                    participantProfile.classList.add('hidden');
+                }
 
                 currentParticipantProfile = {
                     first_name: firstName,
                     last_name: lastName,
                     phone: phone
                 };
-
-                const participantProfile = document.getElementById('participant-profile');
-
-                if (participantProfile) {
-                    participantProfile.classList.add('hidden');
-                }
-
+               
             } catch (error) {
                 console.error('Error al guardar el perfil:', error);
                 feedback.textContent = error.message || 'No se pudieron guardar tus datos.';
             } finally {
                 button.disabled = false;
-                button.textContent = 'Guardar mis datos';
+                button.textContent = 'Continuar a las rifas';
             }
         });
     }
@@ -1641,9 +1641,17 @@
         currentParticipantId = participant?.id || null;
 
         if (!participant) {
+          const profileTitle = document.querySelector('#participant-profile h2');
+          const profileDescription = document.querySelector('#participant-profile .muted');
+          const saveProfileButton = document.getElementById('save-participant-profile');
+
+          if (profileTitle) profileTitle.textContent = '¡Bienvenido a LOTORICHI!';
+          if (profileDescription) profileDescription.textContent = 'Registra tus datos para comenzar a participar en nuestras rifas.';
+          if (saveProfileButton) saveProfileButton.textContent = 'Continuar a las rifas';
           const participantProfile = document.getElementById('participant-profile');
 
           if (participantProfile) {
+            participantProfile.classList.add('participant-profile-onboarding');
             participantProfile.classList.remove('hidden');
             participantProfile.scrollIntoView({
               behavior: 'smooth',

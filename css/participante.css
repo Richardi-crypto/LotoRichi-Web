@@ -1827,3 +1827,73 @@ body {
 .participant-welcome::after {
   background: none !important;
 }
+
+
+/* ==========================================
+   REGISTRO INICIAL DEL PARTICIPANTE
+   ========================================== */
+
+#participant-profile.participant-profile-onboarding:not(.hidden) {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 28px 18px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: #111016;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Contenido centrado */
+#participant-profile .section-heading,
+#participant-profile form {
+  width: 100%;
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Campos uno debajo de otro */
+#participant-profile .profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Botón de continuar */
+#participant-profile .profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+#participant-profile #save-participant-profile {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Adaptación a celulares */
+@media (max-width: 600px) {
+  #participant-profile.participant-profile-onboarding:not(.hidden) {
+    justify-content: flex-start;
+    padding: 32px 20px;
+  }
+
+  #participant-profile .section-heading {
+    margin-top: 25px;
+  }
+
+  #participant-profile .profile-fields {
+    gap: 18px;
+  }
+}

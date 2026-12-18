@@ -1728,10 +1728,7 @@ td {
   padding: 18px;
   box-sizing: border-box;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(112, 65, 180, .24), transparent 58%),
-    radial-gradient(ellipse at 50% 100%, rgba(75, 40, 120, .16), transparent 55%),
-    linear-gradient(145deg, #111016, #17131f 55%, #0b0a0e);
+  background: #17171b;
 }
 
 .welcome-image-button {

@@ -1679,3 +1679,30 @@ td {
     grid-column: 1 / -1;
   }
 }
+
+/* FECHAS COMPACTAS EN MIS NÚMEROS */
+@media (max-width: 600px) {
+
+  .participant-filters .field:has(#participant-filter-from),
+  .participant-filters .field:has(#participant-filter-to) {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .participant-filters .field:has(#participant-filter-from),
+  .participant-filters .field:has(#participant-filter-to) {
+    grid-column: auto;
+  }
+
+  #participant-filter-from,
+  #participant-filter-to {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 5px 4px;
+    font-size: 11px;
+    box-sizing: border-box;
+  }
+
+}

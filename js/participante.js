@@ -45,6 +45,8 @@
 
     let participantReservationsData = [];
 
+    let currentParticipantProfile = null;
+
     async function loadParticipantPanel() {
 
     // ABRIR PERFIL DESDE EL MENÚ
@@ -111,6 +113,18 @@
 
                 status.textContent = 'Datos guardados';
                 feedback.textContent = 'Tus datos se guardaron correctamente.';
+
+                currentParticipantProfile = {
+                    first_name: firstName,
+                    last_name: lastName,
+                    phone: phone
+                };
+
+                const participantProfile = document.getElementById('participant-profile');
+
+                if (participantProfile) {
+                    participantProfile.classList.add('hidden');
+                }
 
             } catch (error) {
                 console.error('Error al guardar el perfil:', error);
@@ -958,7 +972,7 @@
       }
 
       try {
-        const countryCode = $('#phone-country').value;
+        const countryCode = $('#reservation-phone-country').value;
         const phoneNumber = String(formData.get('phone') || '').replace(/\D/g, '');
 
         const participant = {
@@ -1600,6 +1614,8 @@
 
         if (participantError) throw participantError;
 
+        currentParticipantProfile = participant || null;
+
         if (participant) {
         $('#profile-first-name').value = participant.first_name || '';
         $('#profile-last-name').value = participant.last_name || '';
@@ -1625,11 +1641,21 @@
         currentParticipantId = participant?.id || null;
 
         if (!participant) {
-      table.innerHTML = `
-        <tr><td colspan="5">Todavía no tienes participaciones.</td></tr>
-      `;
-      return;
-    }
+          const participantProfile = document.getElementById('participant-profile');
+
+          if (participantProfile) {
+            participantProfile.classList.remove('hidden');
+            participantProfile.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+
+          table.innerHTML = `
+            <tr><td colspan="5">Todavía no tienes participaciones.</td></tr>
+          `;
+          return;
+        }
 
         // Buscar sus reservas
         const { data: reservations, error: reservationsError } = await supabase
@@ -3090,6 +3116,27 @@ const { data: raffles, error: rafflesError } =
 
         $('#purchase-choice-modal').classList.add('hidden');
         $('#reservation-form-modal').classList.remove('hidden');
+        if (currentParticipantProfile) {
+          $('#reservation-first-name').value =
+            currentParticipantProfile.first_name || '';
+
+          $('#reservation-last-name').value =
+            currentParticipantProfile.last_name || '';
+
+          const savedPhone = currentParticipantProfile.phone || '';
+          const countrySelect = $('#reservation-phone-country');
+          const phoneInput = $('#participant-phone');
+
+          const countryOption = [...countrySelect.options]
+            .find(option => savedPhone.startsWith(option.value));
+
+          if (countryOption) {
+            countrySelect.value = countryOption.value;
+            phoneInput.value = savedPhone.slice(countryOption.value.length);
+          } else {
+            phoneInput.value = savedPhone;
+          }
+        }
       };
 
 
@@ -3099,6 +3146,27 @@ const { data: raffles, error: rafflesError } =
 
         $('#purchase-choice-modal').classList.add('hidden');
         $('#reservation-form-modal').classList.remove('hidden');
+        if (currentParticipantProfile) {
+          $('#reservation-first-name').value =
+            currentParticipantProfile.first_name || '';
+
+          $('#reservation-last-name').value =
+            currentParticipantProfile.last_name || '';
+
+          const savedPhone = currentParticipantProfile.phone || '';
+          const countrySelect = $('#reservation-phone-country');
+          const phoneInput = $('#participant-phone');
+
+          const countryOption = [...countrySelect.options]
+            .find(option => savedPhone.startsWith(option.value));
+
+          if (countryOption) {
+            countrySelect.value = countryOption.value;
+            phoneInput.value = savedPhone.slice(countryOption.value.length);
+          } else {
+            phoneInput.value = savedPhone;
+          }
+        }
       };
 
 
@@ -3141,7 +3209,7 @@ const { data: raffles, error: rafflesError } =
 
         const firstName = String(formData.get('first_name') || '').trim();
         const lastName = String(formData.get('last_name') || '').trim();
-        const countryCode = $('#phone-country').value;
+        const countryCode = $('#reservation-phone-country').value;
         const phoneNumber = String(formData.get('phone') || '').replace(/\D/g, '');
         const phone = `${countryCode.replace(/\D/g, '')}${phoneNumber}`;
 

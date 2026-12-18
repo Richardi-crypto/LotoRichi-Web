@@ -1811,3 +1811,19 @@ td {
     animation: none;
   }
 }
+
+/* Fondo grafito sólido de bienvenida */
+html,
+body {
+  background: #17171b !important;
+}
+
+.participant-welcome {
+  background: #17171b !important;
+  background-image: none !important;
+}
+
+.participant-welcome::before,
+.participant-welcome::after {
+  background: none !important;
+}
